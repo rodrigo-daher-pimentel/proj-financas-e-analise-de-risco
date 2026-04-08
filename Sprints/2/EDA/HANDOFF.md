@@ -8,7 +8,7 @@ O projeto ja completou:
 - **Sprint 1**: ETL de dados -- PLD horario (CCEE) e Fator de Capacidade horario (ONS) do Conj. Belmonte, consolidados num dataset horario de 23.520 linhas (980 dias x 24h, jul/2023 a mar/2026).
 - **Sprint 2**: Otimizacao de despacho com informacao perfeita -- LP deterministico de 24h para cada dia historico, produzindo um upper bound da receita de arbitragem. Resultado: delta anualizado de R$ 5,27M (IC 95%: R$ 4,77M-5,75M). Apenas 491 dos 980 dias geram valor positivo. Mediana do delta = R$ 30, media = R$ 14.424 -- distribuicao dominada pela cauda direita.
 
-A proxima etapa (**Sprint 3**) e construir um modelo estocastico dois estagios com SAA (Sample Average Approximation) e CVaR. Esse modelo requer geracao de cenarios representativos, cuja qualidade depende do entendimento da estrutura estatistica dos dados. **Este notebook de EDA e pre-requisito para a Sprint 3.**
+A proxima etapa (**Sprint 3**) e construir um modelo estocastico operacional com SAA (Sample Average Approximation) e CVaR, onde o FC e a unica variavel de incerteza (o PLD e conhecido D-1 no mercado brasileiro). Esse modelo requer geracao de cenarios representativos de FC, cuja qualidade depende do entendimento da estrutura estatistica dos dados. **Este notebook de EDA e pre-requisito para a Sprint 3.**
 
 ### Insight critico da Sprint 2
 
@@ -166,13 +166,16 @@ df_resultados = pd.read_parquet(DIRETORIO_PROJETO / "Sprints/2/resultados_despac
 
 ## Conexao com a Sprint 3
 
+Na Sprint 3, o FC e a unica variavel de incerteza (PLD e conhecido D-1). A EDA informa a geracao de cenarios de FC:
+
 | Analise da EDA | Informa na Sprint 3 |
 |---|---|
-| ACF/PACF do PLD | Tamanho de bloco para bootstrap (1 dia vs. multi-dia) |
-| Distribuicoes marginais | Validacao da reamostragem de dias inteiros |
-| Correlacao PLD x FC | Preservacao da correlacao cruzada nos cenarios |
-| Decomposicao sazonal | Estratificacao mensal na geracao de cenarios |
-| Estacionaridade | Validade da premissa SAA |
+| ACF/PACF do FC | Estrutura de dependencia temporal da geracao solar; tamanho de bloco |
+| ACF/PACF do PLD | Confirmacao de que a autocorrelacao limita arbitragem (Bootstrap B: 4,6x) |
+| Distribuicoes marginais do FC | Validacao da reamostragem de perfis de FC |
+| Correlacao PLD x FC | Confirmacao de correlacao cruzada; preservada pela estratificacao mensal |
+| Decomposicao sazonal | Estratificacao mensal na geracao de cenarios de FC |
+| Estacionaridade | Validade da premissa SAA para o FC |
 | Spread intradiario | Fracao de dias com oportunidade de arbitragem |
 
 ---

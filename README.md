@@ -19,40 +19,39 @@ Otimizar a receita da UFV Belmonte via sistema de armazenamento (BESS), realizan
 - **Fator de capacidade horario** do Conj. Belmonte (ONS) — FC_h = Geracao_h / P_instalada
 - Correlacao negativa intradiaria: solar gera quando PLD esta baixo, BESS permite deslocar energia para horas de PLD alto
 
-## Formulacao — Dois Estagios com Recurso
+## Formulacao — Progressao Metodologica
 
-- **1o estagio (here and now):** dimensionamento do BESS — capacidade E_max (MWh) e potencia P_max (MW)
-- **2o estagio (wait and see):** despacho horario otimo (carga/descarga) por cenario
+O projeto segue uma progressao que adiciona uma camada de complexidade por sprint:
 
-Funcao objetivo: maximizar E[Receita] - Custo_BESS - Custo_degradacao, com controle de risco via CVaR.
+1. **Sprint 2 — Informacao perfeita**: PLD e FC conhecidos. LP deterministico diario. Upper bound teorico.
+2. **Sprint 3 — FC estocastico, PLD conhecido**: reflete a realidade operacional do mercado brasileiro (PLD divulgado D-1). Bateria fixa (50 MW / 200 MWh), SAA + CVaR sobre cenarios de FC. Isola o custo da incerteza de geracao solar.
+3. **Sprint 4 — PLD + FC estocasticos, dimensionamento como 1o estagio**: problema genuino dois estagios (Aula 5). No horizonte de investimento, ambas as variaveis sao incertas. Decisao here-and-now: tamanho da bateria (P_max, E_max).
 
-O custo de degradacao penaliza a energia ciclada (R$/MWh throughput), evitando que o otimizador abuse de ciclos de carga/descarga. Papers mostram que ignorar degradacao distorce a politica otima de despacho (Energy, 2024).
-
-Restricoes: limites de potencia, balanco SoC, limites de estado de carga, nao simultaneidade carga/descarga.
+Restricoes: limites de potencia, balanco SoC, limites de estado de carga, nao simultaneidade carga/descarga, ciclagem diaria.
 
 ## Mapeamento Teorico
 
 | Componente | Metodo | Aula |
 |---|---|---|
-| Modelo estocastico | Distribuicoes marginais (PLD, FC) por hora + correlacao | Aula 7 (Modelos Prob.) |
-| Simulacao | Monte Carlo com SAA | Aula 7 (Simulacao + SAA) |
-| Otimizacao | Prog. estocastica 2 estagios + CVaR | Aulas 5, 7 (Otim.), 11 (CVaR) |
-| Analise de risco | Fronteira eficiente, VaR, CVaR, sensibilidade | Aulas 8, 11 |
+| Modelo estocastico | SAA sobre cenarios de FC (Sprint 3) e PLD+FC (Sprint 4) | Aula 7 (Modelos Prob.) |
+| Simulacao | Reamostragem de perfis historicos com estratificacao mensal | Aula 7 (Simulacao + SAA) |
+| Otimizacao | LP estocastico com CVaR na F.O. (Sprint 3) + dois estagios (Sprint 4) | Aulas 5, 7, 11 |
+| Analise de risco | Fronteira eficiente E[R] vs. CVaR, VaR, sensibilidade | Aulas 8, 11 |
 
-## Estrutura de Notebooks
+## Estrutura de Sprints
 
-1. **NB1 — Coleta e ETL:** PLD + FC horarios, merge por timestamp
-2. **NB2 — EDA + Modelo Estocastico:** perfis horarios, sazonalidade, ajuste de distribuicoes, correlacao
-3. **NB3 — Simulacao Monte Carlo:** N cenarios conjuntos (PLD, FC), validacao, baseline sem BESS
-4. **NB4 — Otimizacao (SAA + CVaR):** modelo 2 estagios via PuLP, VSS, linearizacao CVaR
-5. **NB5 — Backtest e Sensibilidade:** comparacao com/sem BESS, tornado, fronteira eficiente, viabilidade
+1. **Sprint 1 — ETL:** PLD + FC + Curtailment horarios, merge por timestamp, Consolidado.parquet
+2. **Sprint 2 — Otimizacao deterministica:** LP diario x 980 dias, bootstrap, sensibilidades, EDA
+3. **Sprint 3 — Otimizacao estocastica (operacional):** FC como incerteza, PLD conhecido, bateria fixa, SAA + CVaR, VSS, fronteira eficiente
+4. **Sprint 4 — Otimizacao estocastica (investimento):** PLD + FC incertos, dimensionamento como 1o estagio, superficie de valor
 
-## Decisoes pendentes
+## Decisoes resolvidas
 
-- Dados ja disponiveis ou coletar via API ONS/CCEE?
-- BESS: dimensionamento livre (variavel) ou capacidade fixa?
-- Horizonte: otimizacao diaria (24h) ou mensal?
-- Escopo: apenas solar (Pitch) ou incluir eolicas?
+- **Dados**: coletados via API ONS/CCEE. Consolidado.parquet com 23.520 linhas (980 dias x 24h).
+- **BESS**: capacidade fixa (50 MW / 200 MWh) na Sprint 3; dimensionamento como variavel de decisao na Sprint 4.
+- **Horizonte**: otimizacao diaria (24h) com ciclagem diaria.
+- **Escopo**: apenas solar (UFV Conjunto Belmonte, 455 MW).
+- **Incerteza**: FC como unica incerteza operacional (Sprint 3); PLD + FC como incertezas conjuntas no horizonte de investimento (Sprint 4). PLD e conhecido D-1 no mercado brasileiro.
 
 ## Referencias
 
