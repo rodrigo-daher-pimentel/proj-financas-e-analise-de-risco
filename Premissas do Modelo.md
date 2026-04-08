@@ -17,6 +17,10 @@ Documento consolidando os parâmetros financeiros, regulatórios e de engenharia
 | Carga | Apenas geração própria | Conservadora, justificada | Dual tariff TUSD/TUST inviabiliza carga pela rede |
 | Não-simultaneidade | Sem variáveis binárias | Correto com PLD > 0 e eta_rt < 1 | PLD piso regulatório positivo garante relaxação LP exata |
 
+### Estrutura de informação
+
+O PLD horário é divulgado pela CCEE no dia anterior (D-1). No modelo operacional (Sprint 3), o PLD é tratado como **parâmetro determinístico** — informação disponível ao decisor antes do despacho. A única variável de incerteza no nível operacional é o **fator de capacidade** (geração solar). No modelo de investimento (Sprint 4), ambos são incertos no horizonte de anos.
+
 ### Sensibilidades recomendadas
 
 | Parâmetro | Valores a testar |
