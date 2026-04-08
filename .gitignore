@@ -1,0 +1,15 @@
+# Dados brutos de ETL (grandes demais para o repo)
+Sprints/1/ETL/Fator de Capacidade/data/
+
+# Credenciais e config local
+.mcp.json
+.claude/
+
+# Jupyter
+.ipynb_checkpoints/
+.jupyter_ystore.db
+.virtual_documents/
+
+# Python
+__pycache__/
+*.pyc
