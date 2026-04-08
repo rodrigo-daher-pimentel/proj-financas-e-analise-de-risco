@@ -145,44 +145,51 @@ Isso produz 12 perfis mensais com métricas de risco independentes, preservando 
 
 ---
 
-## 4. Abordagem B — Modelo Estocástico Completo (SAA + CVaR)
+## 4. Abordagem B — Modelo Estocástico Operacional (Sprint 3: FC como incerteza, PLD conhecido)
+
+### Estrutura de informação do mercado brasileiro
+
+No mercado brasileiro, o PLD horário é divulgado pela CCEE no dia anterior (D-1). O operador do BESS conhece o perfil de preços das 24 horas antes de decidir o despacho. A incerteza operacional reside no **fator de capacidade** (geração solar), que depende de condições meteorológicas não perfeitamente previsíveis.
+
+| Variável | No momento do despacho (D-1) | No momento do investimento |
+|---|---|---|
+| **PLD** | Conhecido | Incerto |
+| **Fator de Capacidade** | Incerto | Incerto |
+
+A Sprint 3 modela o problema operacional: bateria fixa, PLD como parâmetro determinístico, FC como única variável de incerteza. A Sprint 4 modela o problema de investimento, onde ambas as variáveis são incertas.
 
 ### Conceito
 
-Incorporar a incerteza diretamente na otimização, usando Sample Average Approximation (Aula 7) para discretizar o espaço amostral e CVaR (Aula 11) como medida de risco na função objetivo. A decisão de 1º estágio é tomada **antes** de conhecer a realização do PLD e da geração; o 2º estágio (despacho horário) se ajusta a cada cenário.
-
-Essa abordagem resolve o problema estocástico dois estágios conforme a Definição 1 da Aula 7, onde o funcional V combina valor esperado com penalização de risco.
+Incorporar a incerteza do fator de capacidade diretamente na otimização, usando Sample Average Approximation (Aula 7) para discretizar o espaço amostral e CVaR (Aula 11) como medida de risco na função objetivo. O PLD é tratado como informação disponível — cada cenário opera sobre um perfil de PLD específico (conhecido D-1) com incerteza apenas na geração solar.
 
 ### Geração de cenários (SAA)
 
-A integral multidimensional E[Q(x, ξ)] é substituída por um somatório sobre S cenários amostrados:
+A integral multidimensional E[Q(PLD, ξ_FC)] é substituída por um somatório sobre S cenários amostrados:
 
 ```
-V(Q(x, ξ)) = E[Q(x, ξ)] ≈ (1/S) · Σ_{s=1}^{S} Q(x, ξ(s))
+E[Q(PLD, ξ_FC)] ≈ (1/S) · Σ_{s=1}^{S} Q(PLD, FC(s))
 ```
 
-Cada cenário `s` é um vetor de 24 realizações horárias conjuntas (PLD_t, FC_t), amostrado do Consolidado.
+Cada cenário `s` é um perfil de 24 realizações horárias de FC, amostrado do Consolidado. O PLD é tratado como dado para cada instância do problema.
 
-**Abordagem recomendada: reamostragem de dias inteiros com estratificação mensal.** Cada dia histórico (bloco de 24h) é tratado como unidade indivisível — preserva integralmente a autocorrelação intradiária do PLD, a correlação cruzada PLD × FC e o perfil solar. O Bootstrap B da Sprint 2 demonstrou empiricamente que amostrar horas independentes destrói a estrutura temporal e infla o valor do BESS em 4,6×.
+**Abordagem recomendada: reamostragem de perfis de FC com estratificação mensal.** Cada dia histórico fornece um perfil de FC de 24 horas que é tratado como unidade indivisível — preserva a autocorrelação intradiária da geração solar e o perfil horário de irradiação. A estratificação por mês garante que a sazonalidade de irradiação seja respeitada.
 
-A estratificação por mês garante que a sazonalidade (hidrologia, irradiação, curtailment) seja respeitada sem necessidade de modelagem paramétrica. Sorteia-se com reposição dentro de cada mês ou estação, compondo S cenários representativos.
+O PLD entra como parâmetro de duas formas possíveis:
+- **Por dia histórico**: para cada dia d do Consolidado, o PLD_d é conhecido e os cenários de FC são amostrados do pool do mês correspondente
+- **Por cluster de PLD**: agrupar dias com perfis de PLD similares e otimizar sobre cenários de FC dentro de cada cluster
 
-Alternativas consideradas e descartadas:
-- **Moving Block Bootstrap (blocos multi-dia)**: captura dependência inter-dia, mas BESS de 4h opera em ciclo diário — o ganho marginal é estimado em 2–5%
-- **Modelo paramétrico (ARIMA, cópulas)**: mais flexível, mas com 980 dias o risco de sobreajuste é relevante e a complexidade não se justifica para o escopo acadêmico
-
-Conforme a Aula 7, à medida que S cresce, a solução aproximada converge para a solução real (taxa O(N^{−1/2})). Com 980 dias históricos disponíveis, o LP extenso com S = 980 cenários gera ~70.000 variáveis — tratável pelo HiGHS em segundos. Recomenda-se testar convergência incremental (S = 100, 200, 500, 980) e verificar estabilidade da função objetivo (critério: variação < 1% entre incrementos).
+Conforme a Aula 7, à medida que S cresce, a solução aproximada converge para a solução real (taxa O(N^{−1/2})). Recomenda-se testar convergência incremental (S = 50, 100, 200, 500, 980) e verificar estabilidade da função objetivo (critério: variação < 1% entre incrementos).
 
 ### Formulação — LP estocástico com CVaR
 
-**Variáveis de 1º estágio** — duas formulações possíveis:
+**Parâmetros fixos** (não são variáveis de decisão):
+- `P_max = 50 MW`, `E_max = 200 MWh` — dimensionamento fixo da bateria
+- `PLD(t)` — perfil de preço das 24 horas, conhecido D-1
 
-- **Formulação de dimensionamento** (aderente à Definição 2, Aula 5): `x = (P_max, E_max)` como variáveis de decisão, com custo de investimento anualizado na função objetivo. O 2º estágio otimiza o despacho horário para cada cenário, condicionado à capacidade escolhida. Essa formulação responde "qual o tamanho ótimo da bateria?" e permite construir a curva de retorno marginal por tamanho.
-- **Formulação de despacho** (parâmetros fixos): `P_max` e `E_max` são dados. Todas as decisões são de 2º estágio. O modelo otimiza a política média de despacho sobre os cenários. Equivale ao caso sem decisão "aqui e agora" — útil para avaliar uma configuração específica (50 MW / 200 MWh) sob incerteza. O dimensionamento é explorado via análise de sensibilidade paramétrica.
+**Incerteza** (ξ):
+- `FC(t,s)` → `G(t,s) = FC(t,s) × capacidade_instalada` — geração solar no cenário s
 
-Para a Sprint 3, a formulação de despacho com parâmetros fixos é computacionalmente mais simples e suficiente se acompanhada de sensibilidade ao tamanho. A formulação de dimensionamento é a extensão natural.
-
-**Variáveis de 2º estágio** (indexadas por cenário s e hora t):
+**Variáveis de decisão** (indexadas por cenário s e hora t):
 - `p_c(t,s)`, `p_d(t,s)`, `SoC(t,s)`: despacho da bateria no cenário s
 
 **Variáveis auxiliares para CVaR**:
@@ -192,30 +199,40 @@ Para a Sprint 3, a formulação de despacho com parâmetros fixos é computacion
 **Função objetivo** — maximizar retorno ajustado ao risco:
 
 ```
-max  (1−λ) · (1/S) · Σ_s R(s)  −  λ · [ z + (1/(S·(1−α))) · Σ_s u(s) ]
+max  (1−λ) · (1/S) · Σ_s R(s)  +  λ · [ z − (1/(S·(1−α))) · Σ_s u(s) ]
 ```
 
-onde `R(s) = Σ_t PLD(t,s) · [G(t,s) − p_c(t,s) + p_d(t,s)]` e λ ∈ [0,1] controla o trade-off retorno vs. risco.
+onde `R(s) = Σ_t PLD(t) · [G(t,s) − p_c(t,s) + p_d(t,s)]`. Note que `PLD(t)` não é indexado por cenário — é o mesmo para todos os cenários (conhecido D-1). λ ∈ [0,1] controla o trade-off retorno vs. risco.
 
-**Restrições de CVaR** (linearização de Rockafellar & Uryasev, formulação via CVaR de perda L = −R):
+**Restrições de CVaR** (linearização de Rockafellar & Uryasev, formulação via CVaR de receita):
 ```
-u(s) ≥ −R(s) − z          ∀ s
+u(s) ≥ z − R(s)          ∀ s
 u(s) ≥ 0                   ∀ s
 ```
 
-**Nota sobre convenção de sinais**: esta formulação usa CVaR de perda (L = −R) com z representando o VaR da perda. A formulação equivalente via CVaR de receita (usada no `Sprints/3/HANDOFF.md`) substitui z_aqui = −z_handoff e u(s) ≥ z_handoff − R(s). Ambas produzem o mesmo LP. **Para implementação, seguir a convenção do HANDOFF da Sprint 3** (CVaR de receita, mais intuitiva).
-
 **Restrições físicas da bateria**: idênticas à Abordagem A, replicadas para cada cenário s.
 
-**Dimensão**: para S cenários de 24 horas, o LP possui O(72·S) variáveis e O(168·S) restrições, mais as 2S+1 variáveis/restrições do CVaR. Com S = 980 (todos os dias históricos): ~70.000 variáveis e ~165.000 restrições — tratável pelo HiGHS em segundos.
+**Dimensão**: para S cenários de 24 horas, o LP possui O(72·S) variáveis e O(168·S) restrições, mais as 2S+1 variáveis/restrições do CVaR. Tratável pelo HiGHS em segundos.
+
+### VSS — Value of Stochastic Solution
+
+O VSS na Sprint 3 mede especificamente o **custo de não prever a geração solar**:
+
+```
+VSS = z_SP − z_EV
+```
+
+- `z_SP`: solução ótima do modelo estocástico (SAA sobre cenários de FC)
+- `z_EV`: solução obtida usando o FC médio por hora (E[FC_t]), avaliada sobre todos os S cenários
 
 ### Análises adicionais
 
 | Análise | Descrição | Referência |
 |---|---|---|
 | Convergência SAA | Receita ótima vs. número de cenários S | Aula 7, gráfico pág. 8 |
-| VSS (Valor da Solução Estocástica) | Diferença entre solução estocástica e determinística (usando E[ξ]) | Aula 7, pág. 8 |
+| VSS | Custo de ignorar a incerteza do FC | Aula 7, pág. 8 |
 | Fronteira eficiente retorno-risco | Variar λ ∈ [0,1] e traçar E[R] vs. CVaR | Análogo à fronteira de Markowitz (Aula 8) |
+| Comparação com Sprint 2 | Gap entre informação perfeita e FC incerto | Quantifica o valor da previsão solar perfeita |
 
 ### Extensão: degradação como custo linear
 
@@ -227,48 +244,106 @@ Incorporação simples: adicionar custo de degradação `c_deg` (R$/MWh) como pe
 max  Σ_t PLD(t) · [G(t) − p_c(t) + p_d(t)] − c_deg · [p_c(t) + p_d(t)]
 ```
 
-O efeito é direto: ciclos com spread líquido inferior a `c_deg` deixam de ser executados. Se `c_deg ≈ R$ 110/MWh` e o spread médio capturado for inferior a esse valor, o ciclo marginal destrói valor. Essa extensão transforma a decisão de despacho: a bateria só cicla quando o spread justifica o desgaste.
+O efeito é direto: ciclos com spread líquido inferior a `c_deg` deixam de ser executados.
 
 ### Limitações
 
-- Requer geração de cenários representativos (garbage in, garbage out).
-- Computacionalmente mais intensivo (LP grande, mas tratável).
-- A qualidade da solução depende da representatividade amostral de Ω^d em relação a Ω.
-- Horizonte de dados (980 dias, ~2,7 anos) não cobre um ciclo hidrológico completo (5–7 anos). Resultados devem ser interpretados como condicionais ao período amostrado (jul/2023 – mar/2026).
+- Bateria fixa: não responde "qual o tamanho ótimo?" (endereçado na Sprint 4).
+- A qualidade da solução depende da representatividade dos cenários de FC amostrados.
+- Horizonte de dados (980 dias, ~2,7 anos) não cobre um ciclo hidrológico completo (5–7 anos). Resultados condicionais ao período amostrado.
+- O modelo assume que o operador decide todo o despacho do dia antes de observar o FC real (compromisso D-1). Na prática, ajustes em tempo real são possíveis.
 
 ---
 
-## 5. Comparação entre Abordagens
+## 5. Abordagem C — Modelo Estocástico Dois Estágios Completo (Sprint 4: dimensionamento + PLD e FC incertos)
 
-| Aspecto | A — Simplificado | B — Estocástico Completo |
+### Conceito
+
+No horizonte de investimento, o decisor não conhece nem o PLD nem o FC futuros. A decisão de dimensionamento (P_max, E_max) é tomada **antes** de qualquer realização da incerteza — é a decisão here-and-now genuína (Definição 2, Aula 5). O despacho horário se ajusta a cada cenário no segundo estágio.
+
+Esta abordagem incorpora ambas as fontes de incerteza na otimização e responde: **qual o tamanho ótimo da bateria sob incerteza conjunta de preços e geração?**
+
+### Formulação — Problema dois estágios com recurso
+
+```
+max  −c_inv(x) + V(Q(x, ξ))
+s.a.  x ∈ X
+```
+
+onde:
+- **x = (P_max, E_max)**: decisão de 1º estágio — dimensionamento do BESS
+- **c_inv(x)**: custo de investimento anualizado (CAPEX amortizado + OPEX fixo)
+- **ξ = (PLD_t, FC_t) para t=0,...,23**: incerteza conjunta horária — agora ambas são aleatórias
+- **Q(x, ξ)**: valor ótimo do despacho no 2º estágio, dado x e a realização ξ
+
+### Geração de cenários
+
+A incerteza conjunta (PLD, FC) exige cenários que preservem a correlação cruzada entre as duas variáveis. **Reamostragem de dias inteiros com estratificação mensal**: cada dia histórico (bloco de 24 pares PLD_t, FC_t) é tratado como unidade indivisível. O Bootstrap B da Sprint 2 demonstrou que quebrar a estrutura temporal infla o valor em 4,6×.
+
+### Funcional V com CVaR
+
+```
+V = (1−λ) · (1/S) · Σ_s R(s)  +  λ · [ z − (1/(S·(1−α))) · Σ_s u(s) ]
+```
+
+onde `R(s) = Σ_t PLD(t,s) · [G(t,s) − p_c(t,s) + p_d(t,s)]`. Note que agora `PLD(t,s)` é indexado por cenário (incerto no horizonte de investimento).
+
+**Implementação recomendada: grid paramétrico.** Para cada ponto (P_max, E_max) do grid, resolver o LP extenso SAA+CVaR com parâmetros fixos e coletar a função objetivo. Comparar o valor líquido (receita operacional − custo de investimento anualizado) entre pontos. Produz a superfície de valor e identifica o dimensionamento ótimo.
+
+Grid sugerido:
+- P_max ∈ {25, 50, 75} MW
+- E_max ∈ {50, 100, 150, 200, 250, 300} MWh
+- Total: 18 pontos × 1 LP extenso cada
+
+### Análises adicionais
+
+| Análise | Descrição | Referência |
 |---|---|---|
-| Incerteza na otimização | Não (LP determinístico por dia) | Sim (cenários dentro do LP) |
-| CVaR | Calculado a posteriori sobre receitas | Na função objetivo (influencia despacho) |
-| Geração de cenários | Desnecessária | Reamostragem de dias inteiros, estratificada por mês |
-| Complexidade computacional | ~980 LPs pequenos (triviais) | 1 LP grande (~70k variáveis para S=980) |
-| Degradação | Não modelada | Extensão disponível: custo linear por MWh de throughput |
-| Eficiência | eta_rt = 90% (upper bound nominal) | Sensibilidade recomendada: {80%, 85%, 90%} |
-| Interpretação | Upper bound — informação perfeita | Política ótima sob incerteza |
-| Sazonalidade | Estratificação mensal na análise | Incorporada via amostragem estratificada de cenários |
-| Resultado principal | Valor máximo teórico da bateria | Política operacional implementável + fronteira E[R] vs CVaR |
+| Convergência SAA | Receita ótima vs. número de cenários S | Aula 7 |
+| VSS (investimento) | Custo de ignorar a incerteza conjunta PLD+FC no dimensionamento | Aula 7 |
+| Superfície de valor | Receita líquida por (P_max, E_max), com e sem custo de investimento | Sweep paramétrico |
+| Fronteira eficiente por tamanho | Família de curvas E[R] vs. CVaR para diferentes (P_max, E_max) | Aula 8 |
 
-A Abordagem A responde: **quanto vale no máximo uma bateria acoplada à UFV Belmonte?**
+### Limitações
 
-A Abordagem B responde: **qual a melhor política de despacho considerando que não conhecemos o futuro?**
+- Requer cenários representativos de (PLD, FC) conjuntos (garbage in, garbage out).
+- Computacionalmente mais intensivo: 18 LPs extensos (um por ponto do grid).
+- No grid paramétrico, a decisão de 1º estágio é discretizada — o espaço contínuo de (P_max, E_max) não é explorado diretamente. Uma extensão possível é tratar (P_max, E_max) como variáveis contínuas no LP.
+- Horizonte de dados (980 dias, ~2,7 anos) não cobre um ciclo hidrológico completo.
 
 ---
 
-## 6. Decisão de Implementação
+## 6. Comparação entre Abordagens
 
-O projeto segue a **Abordagem A (simplificada)** como primeiro entregável, com possibilidade de extensão para a Abordagem B. A Abordagem A já exercita os conceitos de otimização linear (Aulas 5 e 7), medidas de risco VaR e CVaR (Aula 11), e análise de dispersão (Aula 8), aplicados a posteriori sobre a distribuição de receitas estratificada por mês.
+| Aspecto | A — Determinístico (Sprint 2) | B — FC estocástico (Sprint 3) | C — Dois estágios (Sprint 4) |
+|---|---|---|---|
+| PLD | Conhecido (info perfeita) | Conhecido (D-1) | Incerto (horizonte de investimento) |
+| FC | Conhecido (info perfeita) | Incerto (ξ) | Incerto (ξ) |
+| Bateria | Fixa (50 MW / 200 MWh) | Fixa (50 MW / 200 MWh) | Variável (1º estágio) |
+| CVaR | A posteriori | Na função objetivo | Na função objetivo |
+| Geração de cenários | Desnecessária | FC amostrados, estratificados por mês | Dias inteiros (PLD+FC), estratificados por mês |
+| Complexidade | ~980 LPs pequenos | 1 LP extenso por perfil de PLD | 18 LPs extensos (grid) |
+| Interpretação | Upper bound teórico | Valor do BESS sob incerteza operacional | Dimensionamento ótimo sob incerteza de investimento |
+| Resultado principal | Quanto vale no máximo a bateria? | Qual o valor considerando incerteza do FC? | Qual o tamanho ótimo da bateria? |
 
-### Pipeline de notebooks
+### Progressão metodológica
 
-| # | Notebook | Conteúdo |
+1. **Sprint 2 (A)**: PLD e FC conhecidos → upper bound teórico
+2. **Sprint 3 (B)**: PLD conhecido, FC incerto → isola o custo da incerteza de geração
+3. **Sprint 4 (C)**: PLD e FC incertos, bateria como decisão → problema dois estágios completo
+
+Cada passo adiciona uma camada de complexidade com justificativa econômica: a Sprint 3 reflete a realidade operacional do mercado brasileiro (PLD divulgado D-1); a Sprint 4 reflete a perspectiva do investidor (ambas as variáveis são incertas no horizonte de anos).
+
+---
+
+## 7. Pipeline de Implementação
+
+| Sprint | Notebook | Conteúdo |
 |---|---|---|
-| 1 | Exploratória | Perfis horários de PLD e FC por mês/estação; spread intradiário sazonal; correlação PLD × FC; potencial de arbitragem bruto |
-| 2 | Otimização de Despacho | LP diário (Pyomo + HiGHS) para todos os ~980 dias; coleta de receitas R*(d) e R_base(d); validação de restrições |
-| 3 | Análise de Risco | Distribuição de receitas estratificada por mês; VaR e CVaR mensais; heatmap sazonal; receita anualizada; comparação com baseline |
+| 2 | Otimização de Despacho | LP diário (Pyomo + HiGHS) × 980 dias; upper bound com informação perfeita |
+| 2 | EDA | Perfis intradiários, ACF/PACF, distribuições, correlação PLD × FC, estacionaridade |
+| 3 | Otimização Estocástica (operacional) | SAA + CVaR com FC como incerteza, PLD conhecido; VSS; fronteira eficiente |
+| 4 | Otimização Estocástica (investimento) | Dimensionamento como 1o estágio; PLD+FC incertos; superfície de valor; dimensionamento ótimo |
 
 ---
 

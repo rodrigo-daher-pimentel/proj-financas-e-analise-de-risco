@@ -17,9 +17,9 @@ O projeto deve conter modelo estocástico, simulação e modelo de decisão/otim
 - `Materiais Teóricos/` — slides e documentos das aulas do professor, organizados por disciplina. Contém os métodos, formulações e abordagens que devem ser seguidos. Antes de implementar qualquer modelo ou algoritmo, consultar essa pasta para alinhar com o que foi ensinado em aula. Usar as formulações, notações e exemplos dos materiais como base para a implementação prática sempre que possível — o código deve refletir a teoria conforme apresentada em aula, não versões genéricas.
   - `Análise de Decisão e Risco/` — PDFs das aulas de ADR. Aulas mais relevantes: **5** (programação estocástica dois estágios), **7** (modelos probabilísticos, simulação, SAA), **8** (modelo média-variância), **11** (VaR, CVaR)
 - `Fundamentação/` — 8 blocos de investigação teórica, cada um com `HANDOFF.md` (questões) e `PESQUISA.md` (respostas com fontes)
-- `Abordagens de Otimização.md` — documento de referência para a formulação matemática: LP determinístico (Sprint 2) e modelo estocástico SAA + CVaR (Sprint 3). Consultar antes de implementar qualquer modelo de otimização.
+- `Abordagens de Otimização.md` — documento de referência para a formulação matemática: LP determinístico (Sprint 2), modelo estocástico com FC como incerteza (Sprint 3) e modelo dois estágios completo com dimensionamento (Sprint 4). Consultar antes de implementar qualquer modelo de otimização.
 - `Premissas do Modelo.md` — documento de referência para premissas do modelo: parâmetros financeiros (CAPEX, OPEX, WACC), regulatórios (Lei 15.269, ANEEL) e de engenharia (eficiência, degradação, vida útil). Consultar antes de definir parâmetros.
-- `Extensões.md` — extensões que fortalecem o core metodológico sem adicionar complexidade fora de escopo. Prioritárias: (1) curtailment desagregado por razão (segundo pilar de receita) e (2) dimensionamento contínuo no primeiro estágio (problema genuíno dois estágios). Secundárias registradas como referência.
+- `Extensões.md` — extensões que fortalecem o core metodológico sem adicionar complexidade fora de escopo. Prioritária: curtailment desagregado por razão (segundo pilar de receita). Secundárias registradas como referência.
 - `Sprints/` — entregáveis organizados por etapa
   - `1/` — ETL: coleta e consolidação dos dados brutos (PLD + FC + Curtailment)
     - `ETL/` — notebooks de extração, datasets finais em parquet e Excel
@@ -37,8 +37,10 @@ O projeto deve conter modelo estocástico, simulação e modelo de decisão/otim
       - `Analise Exploratoria.ipynb` — perfis intradiários, ACF/PACF, distribuições marginais, correlação PLD × FC, decomposição sazonal, spread, estacionaridade
       - `HANDOFF.md` — especificação das análises requeridas
     - `README.md`, `Bootstrap.md` — documentação dos resultados e HANDOFFs
-  - `3/` — Otimização estocástica (SAA + CVaR)
-    - `HANDOFF.md` — especificação do modelo dois estágios
+  - `3/` — Otimização estocástica (FC como incerteza, PLD conhecido, bateria fixa)
+    - `HANDOFF.md` — especificação do modelo estocástico operacional
+  - `4/` — Otimização estocástica dois estágios (PLD + FC incertos, dimensionamento como 1o estágio)
+    - `HANDOFF.md` — especificação do modelo dois estágios completo
 
 ## Estado do Projeto
 
@@ -54,11 +56,12 @@ O projeto deve conter modelo estocástico, simulação e modelo de decisão/otim
 
 | Sprint | Entregável | Pré-requisito |
 |---|---|---|
-| **3 — Otimização estocástica** | Modelo dois estágios com SAA + CVaR, VSS, fronteira eficiente, dimensionamento ótimo | EDA concluída |
+| **3 — Otimização estocástica (operacional)** | SAA + CVaR com FC como única incerteza, PLD conhecido, bateria fixa (50 MW / 200 MWh). VSS, fronteira eficiente, comparação com upper bound Sprint 2 | EDA concluída |
+| **4 — Otimização estocástica (investimento)** | Modelo genuíno dois estágios: dimensionamento (P_max, E_max) como decisão de 1o estágio, PLD + FC como incertezas conjuntas. Superfície de valor, dimensionamento ótimo | Sprint 3 concluída |
 
 ### Resultados de referência (Sprint 2, informação perfeita)
 
-Esses números são o upper bound teórico. Qualquer modelo sob incerteza produzirá valores inferiores. A diferença é o VSS (Value of Stochastic Solution).
+Esses números são o upper bound teórico (informação perfeita sobre PLD e FC). A Sprint 3 isola o efeito da incerteza do FC (com PLD conhecido) e produzirá valores inferiores. A diferença mede o custo de não prever perfeitamente a geração solar.
 
 | Métrica | Valor |
 |---|---|
@@ -76,7 +79,15 @@ Esses números são o upper bound teórico. Qualquer modelo sob incerteza produz
 - **Visualização**: Matplotlib
 - **Estatística**: statsmodels (ACF/PACF, ADF, KPSS), scipy (distribuições)
 
-**Nota sobre Polars vs. Pandas**: o notebook da Sprint 2 foi construído com Polars internamente (exceção histórica). Todos os notebooks novos (EDA, Sprint 3) devem usar exclusivamente Pandas, conforme a regra geral.
+**Nota sobre Polars vs. Pandas**: o notebook da Sprint 2 foi construído com Polars internamente (exceção histórica). Todos os notebooks novos (EDA, Sprint 3, Sprint 4) devem usar exclusivamente Pandas, conforme a regra geral.
+
+### Progressão metodológica
+
+O projeto segue uma progressão que adiciona uma camada de complexidade por sprint:
+
+1. **Sprint 2** — Informação perfeita: PLD e FC conhecidos. Upper bound teórico.
+2. **Sprint 3** — FC estocástico, PLD conhecido, bateria fixa: isola o efeito da incerteza de geração solar. Reflete a estrutura de informação real do mercado brasileiro, onde o PLD é divulgado D-1.
+3. **Sprint 4** — PLD + FC estocásticos, dimensionamento como decisão de 1o estágio: problema genuíno dois estágios (Aula 5). No horizonte de investimento, ambas as variáveis são incertas.
 
 ## Google Docs MCP Server
 
