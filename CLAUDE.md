@@ -195,6 +195,12 @@ O fator de capacidade do ONS (geração verificada / capacidade instalada) já e
 
 **Gap temporal**: o COFF cobre abr/2024–mar/2026 (24 meses). O Consolidado cobre jul/2023–mar/2026 (33 meses). Horas antes de abr/2024 terão `curtailment_mw = null`. O ETL bruto e as instruções de integração estão em `Sprints/1/ETL/Curtailment/HANDOFF.md`.
 
+## Git e Versionamento
+
+- **Repo**: `rodrigo-daher-pimentel/proj-financas-e-analise-de-risco` (público)
+- **Commits frequentes**: ao concluir etapas diagnosticáveis (implementação de modelo, análise nova, reformulação, correção relevante), criar um commit com mensagem descritiva.
+- **Push somente com aprovação**: nunca executar `git push` sem solicitar confirmação explícita do usuário.
+
 ## Convenções Gerais
 
 - **Idioma do relatório**: Português (BR)
