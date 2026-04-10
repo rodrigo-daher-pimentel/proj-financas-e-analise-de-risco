@@ -4,7 +4,7 @@
 
 Projeto academico da disciplina de Analise de Decisao e Risco (PUC-Rio, Engenharia de Producao). O objetivo e otimizar a receita da UFV Conjunto Belmonte (PE, submercado Nordeste) via BESS, realizando arbitragem de energia no mercado spot brasileiro.
 
-A Sprint 2 encontrou que o BESS (50 MW / 200 MWh) agrega R$ 5,27M/ano em receita de arbitragem sob informacao perfeita (upper bound). Este e o teto teorico -- a Sprint 3 (otimizacao sob incerteza) produzira valores inferiores.
+A Sprint 2 encontrou que o BESS (50 MW / 200 MWh) agrega R$ 5,04M/ano em receita de arbitragem sob informacao perfeita (upper bound). Este e o teto teorico -- a Sprint 3 (otimizacao sob incerteza) produzira valores inferiores.
 
 Para avaliar se o BESS "fecha a conta", e necessario contrastar essa receita com o custo do investimento. Uma analise preliminar sugere que o payback simples seria da ordem de 23-25 anos -- potencialmente inviavel.
 
@@ -19,8 +19,8 @@ Investigar as premissas financeiras necessarias para avaliar a viabilidade econo
 ## O que ja Sabemos
 
 - **CAPEX de referencia (2025)**: ~US$ 110/kWh para sistemas de 4h (BNEF/Ember). Para 200 MWh: US$ 22M (~R$ 120-130M ao cambio de ~R$ 5,80/USD).
-- **Valor anual do BESS (Sprint 2)**: R$ 5,27M (IC 95%: R$ 4,77M a R$ 5,75M). Upper bound com informacao perfeita.
-- **Payback simples**: R$ 125M / R$ 5,27M = ~23,7 anos.
+- **Valor anual do BESS (Sprint 2)**: R$ 5,04M (IC 95%: R$ 4,60M a R$ 5,46M). Upper bound com informacao perfeita.
+- **Payback simples**: R$ 125M / R$ 5,04M = ~24,8 anos.
 - **Custo BESS em queda**: reducao de ~40% vs. 2023, tendencia de queda continuada (curva de aprendizado de baterias LFP).
 - O modelo atual nao inclui: OPEX, degradacao, custo de reposicao, receitas de servicos ancilares, beneficios de diferimento de transmissao.
 

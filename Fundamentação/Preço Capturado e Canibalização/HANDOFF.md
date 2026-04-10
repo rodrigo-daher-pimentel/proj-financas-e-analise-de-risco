@@ -6,7 +6,7 @@ Projeto academico da disciplina de Analise de Decisao e Risco (PUC-Rio, Engenhar
 
 A UFV Conjunto Belmonte (PE, submercado Nordeste) gera energia solar concentrada entre 6h e 18h. O PLD horario tende a ser mais baixo durante o pico solar e mais alto a noite. Um BESS acoplado a usina permite deslocar energia para horas de PLD alto, aumentando o preco capturado.
 
-Sprint 2 (concluida) quantificou o valor do BESS sob informacao perfeita: R$ 5,27M/ano, incremento de 4,63% sobre a receita sem bateria. Mas a Sprint 2 mede receita absoluta (R$), nao preco capturado diretamente.
+Sprint 2 (concluida) quantificou o valor do BESS sob informacao perfeita: R$ 5,04M/ano, incremento de 4,63% sobre a receita sem bateria. Mas a Sprint 2 mede receita absoluta (R$), nao preco capturado diretamente.
 
 ---
 

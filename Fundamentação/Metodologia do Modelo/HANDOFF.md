@@ -12,7 +12,7 @@ O projeto deve conter tres componentes alinhados com as aulas da disciplina:
 | Simulacao | Monte Carlo com SAA (Sample Average Approximation) | Aula 7 (Simulacao + SAA) |
 | Otimizacao | Programacao estocastica 2 estagios + CVaR | Aulas 5 (Recurso), 7 (Otim. sob Incerteza), 11 (CVaR) |
 
-A Sprint 2 resolveu o problema sob **informacao perfeita** (LP deterministico por dia, 980 dias, upper bound R$ 5,27M/ano). A Sprint 3 deve resolver sob **incerteza** usando SAA + CVaR na funcao objetivo.
+A Sprint 2 resolveu o problema sob **informacao perfeita** (LP deterministico por dia, 980 dias, upper bound R$ 5,04M/ano). A Sprint 3 deve resolver sob **incerteza** usando SAA + CVaR na funcao objetivo.
 
 Materiais de referencia: PDFs em `Materiais Teóricos/Análise de Decisão e Risco/`, especialmente Aulas 5, 7 e 11.
 

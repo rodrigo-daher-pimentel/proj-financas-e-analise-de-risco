@@ -183,7 +183,7 @@ Familia de curvas E[R] vs. CVaR para diferentes (P_max, E_max). Permite ao inves
 | Metrica | Sprint 2 (info perfeita) | Sprint 3 (FC estoc.) | Sprint 4 (PLD+FC estoc.) |
 |---|---|---|---|
 | E[Delta] diario | R$ 14.424 | ? (Sprint 3) | ? |
-| Delta anualizado | R$ 5,27M | ? (Sprint 3) | ? |
+| Delta anualizado | R$ 5,04M | ? (Sprint 3) | ? |
 | Tamanho otimo | N/A (fixo) | N/A (fixo) | (P_max*, E_max*) |
 | Receita liquida | N/A (sem CAPEX) | N/A (sem CAPEX) | ? |
 
@@ -231,7 +231,7 @@ Pandas (dados), NumPy (arrays), Pyomo + HiGHS (solver), Matplotlib (visualizacao
 
 3. **SoC_min e SoC_init dependem de E_max.** Se E_max varia no grid, ajustar: SoC_min = 0.10 * E_max, SoC_init = 0.50 * E_max.
 
-4. **Arbitragem pura nao viabiliza o BESS.** Receita de R$ 5,27M/ano (upper bound) mal cobre OPEX de R$ 5-8M/ano. A superficie de valor provavelmente mostrara receita liquida negativa para todos os tamanhos. Declarar explicitamente e discutir revenue stacking como contexto.
+4. **Arbitragem pura nao viabiliza o BESS.** Receita de R$ 5,04M/ano (upper bound) mal cobre OPEX de R$ 5-8M/ano. A superficie de valor provavelmente mostrara receita liquida negativa para todos os tamanhos. Declarar explicitamente e discutir revenue stacking como contexto.
 
 5. **Grid fino o suficiente.** 18 pontos (3x6) pode ser insuficiente para capturar o otimo se a superficie nao for suave. Considerar refinar a regiao promissora.
 

@@ -6,7 +6,7 @@ Projeto academico da disciplina de Analise de Decisao e Risco (PUC-Rio, Engenhar
 
 O BESS carrega com energia solar nas horas de PLD baixo (10h-15h, merit order effect solar) e despacha nas horas de PLD alto (16h-19h, rampa vespertina). Segundo pilar potencial: recuperacao de energia curtailada (curtailment solar no NE atingiu ~13% medio em 2024, com projecao de 23,5% em 2026).
 
-O projeto utiliza programacao estocastica de dois estagios com CVaR, simulacao Monte Carlo e otimizacao sob incerteza. Tres sprints: ETL (concluido), otimizacao com informacao perfeita (concluido, upper bound de R$ 5,27M/ano), e otimizacao sob incerteza com SAA + CVaR (pendente).
+O projeto utiliza programacao estocastica de dois estagios com CVaR, simulacao Monte Carlo e otimizacao sob incerteza. Tres sprints: ETL (concluido), otimizacao com informacao perfeita (concluido, upper bound de R$ 5,04M/ano), e otimizacao sob incerteza com SAA + CVaR (pendente).
 
 ---
 

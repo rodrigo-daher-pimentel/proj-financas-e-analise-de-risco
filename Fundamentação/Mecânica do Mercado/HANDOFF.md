@@ -8,7 +8,7 @@ O BESS armazena energia solar nas horas de preco baixo e despacha nas horas de p
 
 Dados disponiveis: PLD horario (CCEE/ONS) e Fator de Capacidade horario (ONS) do Conj. Belmonte, de jul/2023 a mar/2026, consolidados em 23.520 observacoes horarias (980 dias x 24h).
 
-Sprint 1 (ETL) e Sprint 2 (otimizacao sob informacao perfeita) concluidas. Sprint 2 encontrou valor anual do BESS de R$ 5,27M (upper bound com informacao perfeita). Sprint 3 (otimizacao sob incerteza com SAA + CVaR) pendente.
+Sprint 1 (ETL) e Sprint 2 (otimizacao sob informacao perfeita) concluidas. Sprint 2 encontrou valor anual do BESS de R$ 5,04M (upper bound com informacao perfeita). Sprint 3 (otimizacao sob incerteza com SAA + CVaR) pendente.
 
 ---
 

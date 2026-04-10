@@ -198,12 +198,12 @@ Data da pesquisa: 2026-04-06
 
 ## Q5 -- Payback Simples vs. VPL vs. TIR
 
-**Resposta**: O payback simples de ~24 anos (R$125M / R$5,27M/ano) e uma metrica insuficiente para avaliar o projeto. Tres problemas: (i) ignora o valor do dinheiro no tempo; (ii) considera apenas arbitragem pura; (iii) usa CAPEX subestimado. A avaliacao correta exige VPL e TIR com fluxo de caixa projetado.
+**Resposta**: O payback simples de ~25 anos (R$125M / R$5,04M/ano) e uma metrica insuficiente para avaliar o projeto. Tres problemas: (i) ignora o valor do dinheiro no tempo; (ii) considera apenas arbitragem pura; (iii) usa CAPEX subestimado. A avaliacao correta exige VPL e TIR com fluxo de caixa projetado.
 
 **Payback simples revisado**:
 - CAPEX corrigido: R$150-240M (ver Q1).
-- Receita de arbitragem pura: R$5,27M/ano (upper bound do modelo).
-- Payback simples: 28-45 anos -- *excede a vida util* do equipamento em qualquer cenario.
+- Receita de arbitragem pura: R$5,04M/ano (upper bound do modelo).
+- Payback simples: 30-48 anos -- *excede a vida util* do equipamento em qualquer cenario.
 - Conclusao: arbitragem pura *nao viabiliza* o projeto por payback simples.
 
 **VPL com fluxo projetado**:
@@ -218,14 +218,14 @@ Data da pesquisa: 2026-04-06
 - Taxa de desconto: com WACC de 8% vs. 12%, o VPL pode variar em 40-60%.
 
 **Break-even de CAPEX (somente arbitragem)**:
-- Para VPL = 0 com receita de R$5,27M/ano, WACC de 10% real e vida util de 16 anos:
-- VPL da receita = R$5,27M x fator de anuidade (10%, 16 anos) = R$5,27M x 7,82 = R$41,2M.
-- Break-even CAPEX = ~R$41M, ou ~US$36/kWh para 200 MWh.
-- Isso confirma que arbitragem pura e insuficiente: o break-even (US$36/kWh) esta muito abaixo do custo atual (US$110-155/kWh).
+- Para VPL = 0 com receita de R$5,04M/ano, WACC de 10% real e vida util de 16 anos:
+- VPL da receita = R$5,04M x fator de anuidade (10%, 16 anos) = R$5,04M x 7,82 = R$39,4M.
+- Break-even CAPEX = ~R$39M, ou ~US$35/kWh para 200 MWh.
+- Isso confirma que arbitragem pura e insuficiente: o break-even (US$35/kWh) esta muito abaixo do custo atual (US$110-155/kWh).
 
 **Break-even com revenue stacking**:
-- Arbitragem (R$5,27M) + Capacidade LRCAP (R$62,5M) = R$67,8M/ano.
-- VPL = R$67,8M x 7,82 = R$530M. Break-even CAPEX = R$530M = US$467/kWh.
+- Arbitragem (R$5,04M) + Capacidade LRCAP (R$62,5M) = R$67,5M/ano.
+- VPL = R$67,5M x 7,82 = R$528M. Break-even CAPEX = R$528M = US$464/kWh.
 - Com revenue stacking, o projeto se torna altamente viavel -- *se* a receita de capacidade se materializar.
 
 **Fontes**:
@@ -234,13 +234,13 @@ Data da pesquisa: 2026-04-06
 - World Bank, "Economic Analysis of Battery Energy Storage Systems" -- https://documents1.worldbank.org/curated/en/222731592289791721/pdf/Economic-Analysis-of-Battery-Energy-Storage-Systems.pdf
 - KTH, "Techno-economic analysis of utility scale BESS projects" -- https://kth.diva-portal.org/smash/get/diva2:1949584/FULLTEXT01.pdf
 
-**Nivel de confianca**: Alto -- A logica financeira (VPL, TIR, break-even) e solida e replicavel. Os numeros de receita de capacidade (R$1,25M/MW.ano) sao estimativas de mercado, nao valores contratados. A receita de arbitragem (R$5,27M) e output do modelo proprio.
+**Nivel de confianca**: Alto -- A logica financeira (VPL, TIR, break-even) e solida e replicavel. Os numeros de receita de capacidade (R$1,25M/MW.ano) sao estimativas de mercado, nao valores contratados. A receita de arbitragem (R$5,04M) e output do modelo proprio.
 
 **Lacunas**:
 - Fluxo de caixa detalhado ano a ano com degradacao, augmentation, O&M e substituicao de inversores.
 - Cenarios de preco de capacidade pos-leilao BESS (ainda nao realizado).
 
-**Correcao ao HANDOFF**: O payback de ~24 anos no HANDOFF usa CAPEX subestimado (US$22M). Com CAPEX corrigido (R$150-240M), o payback simples por arbitragem pura sobe para 28-45 anos. A viabilidade depende fundamentalmente de receitas adicionais (capacidade, curtailment).
+**Correcao ao HANDOFF**: O payback de ~25 anos no HANDOFF usa CAPEX subestimado (US$22M). Com CAPEX corrigido (R$150-240M), o payback simples por arbitragem pura sobe para 30-48 anos. A viabilidade depende fundamentalmente de receitas adicionais (capacidade, curtailment).
 
 ---
 
@@ -297,7 +297,7 @@ Data da pesquisa: 2026-04-06
 - Custo real de HVAC para operacao no clima do Nordeste (dados de projetos pilotos nao disponiveis publicamente).
 - Definicao regulatoria de TUSD/TUST para BESS (pode representar R$2-5M/ano adicionais e inviabilizar projetos).
 
-**Questao derivada**: A receita liquida de arbitragem (R$5,27M bruto - R$5,1-7,8M de OPEX) pode ser *negativa*. Isso reforca que arbitragem pura nao sustenta sequer os custos operacionais.
+**Questao derivada**: A receita liquida de arbitragem (R$5,04M bruto - R$5,1-7,8M de OPEX) e *negativa* em todos os cenarios. Isso reforca que arbitragem pura nao sustenta sequer os custos operacionais.
 
 ---
 
@@ -321,9 +321,9 @@ Data da pesquisa: 2026-04-06
 - Australia (NEM): servicos de regulacao de frequencia bem remunerados. Hornsdale Power Reserve (Tesla) atingiu payback em ~2 anos, primariamente via servicos ancilares.
 
 **Gap de viabilidade no projeto**:
-- Receita de arbitragem: R$5,27M/ano.
+- Receita de arbitragem: R$5,04M/ano.
 - OPEX estimado: R$5,1-7,8M/ano.
-- Receita liquida de arbitragem: R$(-2,5) a R$0,2M/ano (marginal ou negativa).
+- Receita liquida de arbitragem: R$(-2,8) a R$(-0,1)M/ano (negativa em todos os cenarios).
 - CAPEX: R$150-240M.
 - Conclusao: arbitragem pura nao cobre sequer o OPEX. O gap e estrutural.
 
@@ -360,7 +360,7 @@ Data da pesquisa: 2026-04-06
 | Item | HANDOFF original | Correcao proposta |
 |---|---|---|
 | CAPEX total | US$22M (~R$125M) | R$150-240M dependendo do enquadramento no REIDI (Lei 15.269) |
-| Payback simples | ~24 anos | 28-45 anos (com CAPEX corrigido e arbitragem pura) |
+| Payback simples | ~25 anos | 30-48 anos (com CAPEX corrigido e arbitragem pura) |
 | Viabilidade | Potencialmente inviavel | Inviavel por arbitragem pura; viavel com revenue stacking (capacidade LRCAP + curtailment) |
 
 ## Questoes Derivadas Identificadas
@@ -368,4 +368,4 @@ Data da pesquisa: 2026-04-06
 1. Qual o volume anual de curtailment na UFV Conj. Belmonte, e quanto energia um BESS de 200 MWh poderia recuperar?
 2. Qual o impacto da temperatura do Nordeste na degradacao acelerada de baterias LFP e no consumo de HVAC?
 3. Qual o resultado efetivo do leilao LRCAP-Armazenamento 2026 (preco de contratacao, volume)?
-4. A receita liquida de arbitragem (R$5,27M bruto - OPEX de R$5-8M) e efetivamente negativa?
+4. A receita liquida de arbitragem (R$5,04M bruto - OPEX de R$5-8M) e efetivamente negativa?

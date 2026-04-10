@@ -4,7 +4,7 @@
 
 Projeto academico da disciplina de Analise de Decisao e Risco (PUC-Rio, Engenharia de Producao). O objetivo e otimizar a receita da UFV Conjunto Belmonte (PE, submercado Nordeste) via BESS (Battery Energy Storage System), realizando arbitragem de energia no mercado spot brasileiro.
 
-Os dados centrais do projeto sao series horarias de **Fator de Capacidade (FC)** da usina (fonte: ONS) e **PLD horario** (fonte: CCEE), de jul/2023 a mar/2026 (23.520 observacoes). O FC e a variavel que quantifica a geracao solar disponivel para arbitragem. A Sprint 2 ja resolveu a otimizacao sob informacao perfeita e encontrou valor anual do BESS de R$ 5,27M.
+Os dados centrais do projeto sao series horarias de **Fator de Capacidade (FC)** da usina (fonte: ONS) e **PLD horario** (fonte: CCEE), de jul/2023 a mar/2026 (23.520 observacoes). O FC e a variavel que quantifica a geracao solar disponivel para arbitragem. A Sprint 2 ja resolveu a otimizacao sob informacao perfeita e encontrou valor anual do BESS de R$ 5,04M.
 
 A interpretacao correta do FC e critica porque determina se o modelo captura a geracao real, a geracao potencial, ou algo intermediario contaminado por cortes operacionais.
 

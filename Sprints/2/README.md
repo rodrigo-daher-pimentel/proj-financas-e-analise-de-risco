@@ -242,11 +242,11 @@ O desvio-padrão do delta sintético é menor que o histórico (R$ 17k vs. R$ 22
 
 | Abordagem | E[Delta] diário | Delta anualizado | Papel na análise |
 |---|---|---|---|
-| Histórico | R$ 14.424 | R$ 5,27M | Estimativa pontual (LP com informação perfeita) |
-| Bootstrap A | R$ 14.378 [13.064, 15.753] | R$ 5,25M [4,77M, 5,75M] | Incerteza amostral da estimativa histórica |
+| Histórico | R$ 14.424 | R$ 5,04M | Estimativa pontual (LP com informação perfeita) |
+| Bootstrap A | R$ 14.378 [13.064, 15.753] | R$ 5,02M [4,60M, 5,46M] | Incerteza amostral da estimativa histórica |
 | Bootstrap B | R$ 66.822 | R$ 24,41M | Upper bound com volatilidade intradiária máxima |
 
-O Bootstrap A confirma a estabilidade estatística da estimativa histórica. Para decisão de investimento, a faixa operacional relevante é **R$ 4,77M a R$ 5,75M/ano** de valor adicionado pelo BESS.
+O Bootstrap A confirma a estabilidade estatística da estimativa histórica. Para decisão de investimento, a faixa operacional relevante é **R$ 4,60M a R$ 5,46M/ano** de valor adicionado pelo BESS.
 
 O Bootstrap B quantifica o teto teórico: o valor que o BESS teria se a volatilidade intradiária do PLD fosse máxima e o operador tivesse previsão perfeita. A divergência de 4,6x dimensiona o papel da autocorrelação temporal do PLD na limitação das oportunidades de arbitragem — e motiva a transição para otimização sob incerteza (programação estocástica com SAA), onde o decisor opera sem conhecer o futuro.
 

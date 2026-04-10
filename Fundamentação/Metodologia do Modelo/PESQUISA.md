@@ -202,7 +202,7 @@ A literatura de energy storage scheduling reporta que solucoes deterministicas p
 
 No projeto BESS, a alta variabilidade do PLD Nordeste (com picos extremos e muitas horas a R$ 69,04/MWh no piso) sugere VSS significativo. O dia medio "achata" os picos de preco que sao justamente a fonte de receita de arbitragem. Hipotese: VSS > 10% da receita anual esperada.
 
-O Sprint 2 fornece evidencia indireta: o LP deterministico (upper bound) gerou R$ 5,27M/ano com informacao perfeita. A diferenca entre esse valor e a receita sob politica estocastica sera capturada pelo EVPI (Valor Esperado da Informacao Perfeita), que delimita superiormente o VSS.
+O Sprint 2 fornece evidencia indireta: o LP deterministico (upper bound) gerou R$ 5,04M/ano com informacao perfeita. A diferenca entre esse valor e a receita sob politica estocastica sera capturada pelo EVPI (Valor Esperado da Informacao Perfeita), que delimita superiormente o VSS.
 
 **Fontes**:
 - Aula 7 ADR (PUC-Rio) -- definicao formal de VSS, exemplo numerico (fazendeiro: VSS = R$ 1.157)
@@ -270,7 +270,7 @@ O projeto se apoia em tres pilares teoricos das aulas de ADR. A tabela abaixo ma
 | CVaR como medida de risco | Aula 11 | Definicao 4 (CVaR_alpha), Proposicoes 1-3, propriedades de coerencia, exemplos 6-9 | Direto. CVaR substituira o VaR por suas propriedades superiores (continuidade, subaditividade) |
 | Medidas Coerentes de Risco | Aula 11 | Definicao 3 (monotonicidade, invariancia a translacao, homogeneidade positiva, subaditividade) | Direto. Justifica a escolha do CVaR sobre o VaR |
 | Fronteira eficiente | Aula 8 | Modelo media-variancia de Markowitz | Analogia. A fronteira E[R] vs CVaR e a contrapartida da fronteira media-variancia |
-| Valor da Informacao Perfeita | Aula 5, pp.6-8 | VEIP = z* - z_PI para o problema do jornaleiro | Analogia. O LP deterministico do Sprint 2 (R$ 5,27M) funciona como upper bound analogo ao z_PI |
+| Valor da Informacao Perfeita | Aula 5, pp.6-8 | VEIP = z* - z_PI para o problema do jornaleiro | Analogia. O LP deterministico do Sprint 2 (R$ 5,04M) funciona como upper bound analogo ao z_PI |
 
 ### Detalhamento por aula
 

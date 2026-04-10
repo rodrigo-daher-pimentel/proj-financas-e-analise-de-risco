@@ -54,18 +54,40 @@ Infraestrutura compartilhada entre Belmonte I e II (custos rateados pela capacid
 
 ---
 
-## Modelo Comercial -- Autoproducao
+## Modelo Comercial -- Estrutura Contratual
 
-Ambos os parques operam sob regime de autoproducao, mas com compradores distintos:
+Os dois parques operam sob regimes contratuais distintos, ambos com exposicao residual ao PLD via CCEE:
 
 | Atributo | Belmonte I | Belmonte II |
 |---|---|---|
-| Comprador | RIMA Industrial S.A. | Grupo Sao Mateus (via consorcios) |
-| Mecanismo | Autoproducao por equiparacao (Lei 11.488/2007) | Autoproducao via consorcios (Belmonte II.2/II.4 e II.3) |
-| Fechamento | Agosto/2024 | 2024 |
-| Participacao do comprador | 90% das ON de Belmonte I | Via consorcios com centrais especificas |
+| Mecanismo principal | Autoproducao por equiparacao societaria (Lei 11.488/2007) | PPA com Eleia Comercializadora de Energia S.A. |
+| Comprador principal | RIMA Industrial S.A. (90% das ON; adquiriu em ago/2024) | Eleia Comercializadora (~63% da receita) |
+| Mecanismo secundario | -- | Autoproducao via consorcios (Belmonte II.2/II.4 e II.3) |
+| Comprador secundario | -- | Grupo Sao Mateus (~37% da receita) |
+| Liquidacao residual CCEE | R$ 1,6M receita (2024) | R$ 34K receita (2024) |
+| Custo CCEE (deficit) | R$ 4,7M (2024) | R$ 10,1M (2024) |
+| Fechamento contratual | Agosto/2024 (transacao RIMA) | 2024 |
 
-**Implicacao para o projeto**: a totalidade da energia do complexo destina-se a contratos de autoproducao, nao ao mercado spot. A premissa de 100% de exposicao ao PLD no modelo e uma simplificacao declarada.
+**Nota 7 — Belmonte I (DF 2024, EY)**: *"praticamente a totalidade da energia gerada pela Companhia possui destinacao para atender ao contrato de autoproducao por equiparacao societaria com um cliente"*
+
+**Mecanismo flat contract e deficit noturno**: sob contrato flat, o gerador compromete-se a entregar Q_c MWh/h constantes. A UFV solar produz apenas durante o dia (G_t = 0 a noite) e precisa comprar energia no MCP ao PLD noturno para honrar a entrega. Os R$ 10,1M de custo CCEE de Belmonte II em 2024 refletem predominantemente essas compras de deficit noturno. O BESS, ao armazenar excedentes diurnos para descarga noturna, substituiria parte dessas compras spot — beneficio adicional nao capturado no modelo de arbitragem pura.
+
+**Implicacao para o modelo**: o delta de receita do BESS (ΔR = d_t × PLD_t − c_t^grid × PLD_t) e invariante a estrutura contratual -- os termos de P_contrato e Q_c cancelam-se algebricamente. A premissa de 100% de exposicao ao PLD afeta apenas o nivel absoluto da receita base, nao o valor marginal do BESS. O modelo de otimizacao esta correto como estimativa do valor incremental da bateria.
+
+**Nota sobre DF 2023 da Holding**: o arquivo `Demonstracoes Financeiras - Belmonte Solar Holding S.A. - 31-12-2023 (Auditado EY).pdf` foi salvo em 06/04/2026 a partir do site do Grupo Cobra. O arquivo esta criptografado (AES-256) e nao pode ser lido diretamente. Os dados consolidados da holding de 2023 permanecem indisponiveis para este projeto.
+
+---
+
+## Decomposicao de Receita por Contrato (R$ mil, 2024 — Nota 14)
+
+| Linha de receita | Belmonte I | Belmonte II | Observacao |
+|---|---|---|---|
+| Fornecimento de energia (autoproducao RIMA / PPA Eleia) | 55.341 | 62.597 | Belmonte I: RIMA. Belmonte II: Eleia Comercializadora |
+| Autoproducao consorcios (Grupo Sao Mateus) | -- | 36.072 | Regime 32% base IRPJ (vs. 8% para fornecimento) |
+| Liquidacao CCEE (receita spot residual) | 1.561 | 34 | Desvios positivos liquidados ao PLD |
+| (-) ICMS | (3.883) | -- | Belmonte II sem ICMS direto (via consorcios) |
+| (-) PIS/COFINS | (2.077) | (3.613) | Inclui ISS em Belmonte II |
+| **Receita operacional liquida** | **50.942** | **95.090** | |
 
 ---
 
@@ -163,4 +185,4 @@ Ambas as companhias dependem de financiamento do grupo controlador. As DFs foram
 
 ---
 
-*Ultima atualizacao: 06/04/2026. Fontes: DFs auditadas pela Ernst & Young (06/11/2025) e base ONS (relacao conjunto-usina).*
+*Ultima atualizacao: 09/04/2026. Fontes: DFs auditadas pela Ernst & Young (06/11/2025), base ONS (relacao conjunto-usina), pesquisa de estrutura contratual (Notas 7 e 14 das DFs). Adicionados: decomposicao de receita por contrato (Nota 14), mecanismo flat contract, invariancia do delta do BESS, interpretacao dos custos CCEE.*

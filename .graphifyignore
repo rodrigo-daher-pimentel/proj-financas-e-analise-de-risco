@@ -1,0 +1,24 @@
+# Dados brutos e processados (tabular/binário, sem valor semântico)
+*.csv
+*.parquet
+*.xlsx
+*.db
+
+# Cache e metadados
+.ipynb_checkpoints/
+.virtual_documents/
+__pycache__/
+*.pyc
+
+# Configuração local
+.mcp.json
+.claude/
+
+# Jupyter notebooks (extraídos separadamente como .md + .png para o grafo)
+*.ipynb
+
+# Backup
+*BACKUP*
+
+# Output do graphify
+graphify-out/

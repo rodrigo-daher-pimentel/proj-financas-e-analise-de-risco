@@ -32,7 +32,77 @@ O PLD horário é divulgado pela CCEE no dia anterior (D-1). No modelo operacion
 
 ---
 
-## 2. Premissas Financeiras
+## 2. Fórmula de Receita e Estrutura Contratual
+
+### Regime contratual real de Belmonte
+
+O Conjunto Belmonte não opera com 100% de exposição ao spot. O regime real, confirmado pelas DFs auditadas de 2024, é:
+
+| Parque | Mecanismo | Contraparte | Parcela da receita |
+|---|---|---|---|
+| Belmonte I | Autoprodução por equiparação societária (Lei 11.488/2007) | RIMA Industrial S.A. (90% ON, desde ago/2024) | ~97% receita contratual |
+| Belmonte II | PPA (Eleia Comercializadora de Energia S.A.) | Eleia Comercializadora | ~63% |
+| Belmonte II | Autoprodução via consórcios | Grupo São Mateus | ~37% |
+| Ambos | Liquidação residual CCEE | Mercado de curto prazo (PLD) | < 3% |
+
+**Nota 7 — Belmonte I (DF 2024, EY)**: *"praticamente a totalidade da energia gerada pela Companhia possui destinação para atender ao contrato de autoprodução por equiparação societária com um cliente"*
+
+### Fórmula de receita — contrato flat
+
+Sob contrato flat, o gerador compromete-se a entregar Q_c MWh/h constante ao comprador ao preço P_contrato. O gerador solar é naturalmente assimétrico: produz durante o dia (G_t >> Q_c durante horas solares) e nada à noite (G_t = 0 < Q_c). Os desvios são liquidados na CCEE ao PLD:
+
+```
+R_t = P_contrato × Q_c + (G_t − Q_c) × PLD_t
+```
+
+Reorganizando:
+
+```
+R_t = G_t × PLD_t + Q_c × (P_contrato − PLD_t)
+```
+
+O segundo termo é um prêmio positivo quando P_contrato > PLD_t (situação típica em contratos de longo prazo firmados antes de 2022, quando o PLD spot era mais baixo). Quando PLD_t > P_contrato, o gerador "perde" na margem contratual mas compensa pela liquidação favorável dos excedentes.
+
+### Invariância da fórmula de delta do BESS
+
+O resultado crítico para o modelo: o delta de receita do BESS **não depende da estrutura contratual**. A demonstração:
+
+```
+R_base_t  = P_contrato × Q_c + (G_t − Q_c) × PLD_t
+R_BESS_t  = P_contrato × Q_c + (G_t + d_t − c_t^grid − Q_c) × PLD_t
+
+ΔR_t = R_BESS_t − R_base_t
+      = d_t × PLD_t − c_t^grid × PLD_t
+      = (d_t − c_t^grid) × PLD_t
+```
+
+Os termos P_contrato × Q_c e G_t × PLD_t cancelam-se. A fórmula do delta é idêntica à obtida sob premissa de 100% de exposição ao spot. **O modelo de otimização da Sprint 2 em diante está correto**, independentemente do regime contratual real. A premissa de 100% spot afeta apenas o nível absoluto da receita base, não o valor marginal do BESS.
+
+### Mecanismo financeiro sob contrato flat — solar
+
+O gerador solar incorrerá em déficit toda noite (G_t = 0, Q_c > 0) e precisa comprar energia no MCP ao PLD_noite para honrar a entrega contratada. O BESS armazena excedentes diurnos (G_t > Q_c ou curtailment recuperado) e os descarrega à noite, substituindo a compra spot. Esse mecanismo é precisamente o que o modelo captura como arbitragem intradiária — o "custo evitado" de compra noturna.
+
+Evidência empírica: Belmonte II pagou R$ 10,1M à CCEE em 2024 como custo (não receita), refletindo a compra de energia para cobrir os déficits noturnos da obrigação de entrega contratada.
+
+### Degradação — componente ausente no modelo
+
+A literatura acadêmica aponta a degradação como o principal componente omitido em modelos de despacho BESS:
+
+| Referência | Custo de degradação | Impacto na receita modelada |
+|---|---|---|
+| Siffert & Borges (UFRJ, 2023) | κ = R$ 50–110/MWh throughput (LFP) | 13–24% de superestimativa de receita |
+| NREL (2024) | ~0,02% capacidade/ciclo | Equivalente a ~R$ 110/MWh throughput |
+| Ação recomendada | Sensibilidade c_deg ∈ {0, 55, 110, 165} R$/MWh | Já prevista nas sensibilidades do modelo |
+
+O modelo atual não incorpora o custo de degradação (c_deg = 0), o que representa upper bound da receita de arbitragem. A sensibilidade a c_deg já está prevista na Sprint 2.
+
+### Serviços ancilares — não aplicáveis no Brasil
+
+Diferentemente dos mercados europeu e norte-americano, o Brasil não permite que sistemas de armazenamento participem de mercados de serviços ancilares remunerados. A ANEEL está em fase de regulamentação (prazo: nov/2026). A arbitragem spot é a única fonte de receita imediata para BESS no mercado brasileiro atual. Revenue stacking com LRCAP (leilão de capacidade, previsto abr–jun/2026) é o principal catalisador de viabilidade.
+
+---
+
+## 3. Premissas Financeiras (CAPEX, OPEX, WACC)
 
 ### CAPEX
 
@@ -55,7 +125,7 @@ O CAPEX de US$ 110/kWh citado nos HANDOFFs é o custo FOB global, não o custo i
 | Encargos de rede (TUSD/TUST) | Pendente de regulamentação |
 | **Total (sem encargos de rede)** | **5,1–7,8M** |
 
-Dado crítico: a receita de arbitragem pura (R$ 5,27M/ano, upper bound Sprint 2) mal cobre o OPEX estimado.
+Dado crítico: a receita de arbitragem pura (R$ 5,04M/ano, upper bound Sprint 2) mal cobre o OPEX estimado.
 
 ### Taxa de desconto
 
@@ -79,9 +149,9 @@ WACC regulatório ANEEL (geração, 2026): 8,00% real após impostos. BESS exige
 
 | Métrica | Arbitragem pura | Com LRCAP (capacidade) |
 |---|---|---|
-| Receita anual | R$ 5,27M (upper bound) | R$ 5,27M + R$ 62,5M = ~R$ 68M |
-| Payback simples | 28–45 anos (excede vida útil) | 2–4 anos |
-| Break-even CAPEX | US$ 36/kWh (impossível hoje) | US$ 467/kWh (amplamente viável) |
+| Receita anual | R$ 5,04M (upper bound) | R$ 5,04M + R$ 62,5M = ~R$ 68M |
+| Payback simples | 30–48 anos (excede vida útil) | 2–4 anos |
+| Break-even CAPEX | US$ 35/kWh (impossível hoje) | US$ 464/kWh (amplamente viável) |
 
 **Conclusão**: arbitragem pura de energia não viabiliza o BESS no mercado brasileiro atual. A viabilidade depende de **revenue stacking** — empilhar arbitragem com receita de capacidade (LRCAP), curtailment evitado e, futuramente, serviços ancilares. Esse resultado é consistente com a literatura internacional (EPE, Lazard, World Bank).
 
@@ -89,7 +159,7 @@ Para o projeto acadêmico, a receita de arbitragem isolada é uma métrica váli
 
 ---
 
-## 3. Premissas Regulatórias
+## 4. Premissas Regulatórias
 
 ### Marco legal
 
@@ -112,7 +182,7 @@ Para o projeto acadêmico, a receita de arbitragem isolada é uma métrica váli
 
 ---
 
-## 4. Dados da Usina — Divergências com o Modelo
+## 5. Dados da Usina — Divergências com o Modelo
 
 | Parâmetro | Modelo do projeto | Dado real (DF 2024) | Tratamento |
 |---|---|---|---|

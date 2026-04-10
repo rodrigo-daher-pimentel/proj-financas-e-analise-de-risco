@@ -18,7 +18,7 @@ O BESS no modelo atual tem os seguintes parametros fixos:
 
 A Sprint 2 resolveu um LP de 24 horas para cada dia historico (980 dias). Restricoes incluem: dinamica do SoC, limites de potencia, carga limitada pela geracao propria, venda nao negativa, e ciclagem diaria (SoC(0) = SoC(23)). Nao ha modelagem de degradacao.
 
-Resultado: valor anual do BESS de R$ 5,27M (upper bound com informacao perfeita).
+Resultado: valor anual do BESS de R$ 5,04M (upper bound com informacao perfeita).
 
 ---
 

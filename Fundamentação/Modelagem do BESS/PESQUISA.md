@@ -2,7 +2,7 @@
 
 Data: 2026-04-06
 
-Parâmetros de referência do modelo: P_max = 50 MW, E_max = 200 MWh (4h), SoC_min = 10%, eta_c = eta_d = 0.95, eta_rt ~90%. Sprint 2: LP determinístico por dia (980 dias), valor anual R$ 5,27M (upper bound, informação perfeita).
+Parâmetros de referência do modelo: P_max = 50 MW, E_max = 200 MWh (4h), SoC_min = 10%, eta_c = eta_d = 0.95, eta_rt ~90%. Sprint 2: LP determinístico por dia (980 dias), valor anual R$ 5,04M (upper bound, informação perfeita).
 
 ---
 

@@ -13,3 +13,9 @@ Sprints/1/ETL/Fator de Capacidade/data/
 # Python
 __pycache__/
 *.pyc
+
+# Graphify
+.graphify/
+graphify-out/
+.graphify_*.json
+.graphify_python

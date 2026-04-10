@@ -6,7 +6,7 @@ Projeto academico de Analise de Decisao e Risco (PUC-Rio, Engenharia de Producao
 
 O projeto ja completou:
 - **Sprint 1**: ETL de dados -- PLD horario (CCEE) e Fator de Capacidade horario (ONS) do Conj. Belmonte, consolidados num dataset horario de 23.520 linhas (980 dias x 24h, jul/2023 a mar/2026).
-- **Sprint 2**: Otimizacao de despacho com informacao perfeita -- LP deterministico de 24h para cada dia historico, produzindo um upper bound da receita de arbitragem. Resultado: delta anualizado de R$ 5,27M (IC 95%: R$ 4,77M-5,75M). Apenas 491 dos 980 dias geram valor positivo. Mediana do delta = R$ 30, media = R$ 14.424 -- distribuicao dominada pela cauda direita.
+- **Sprint 2**: Otimizacao de despacho com informacao perfeita -- LP deterministico de 24h para cada dia historico, produzindo um upper bound da receita de arbitragem. Resultado: delta anualizado de R$ 5,04M (IC 95%: R$ 4,60M-5,46M). Apenas 491 dos 980 dias geram valor positivo. Mediana do delta = R$ 30, media = R$ 14.424 -- distribuicao dominada pela cauda direita.
 
 A proxima etapa (**Sprint 3**) e construir um modelo estocastico operacional com SAA (Sample Average Approximation) e CVaR, onde o FC e a unica variavel de incerteza (o PLD e conhecido D-1 no mercado brasileiro). Esse modelo requer geracao de cenarios representativos de FC, cuja qualidade depende do entendimento da estrutura estatistica dos dados. **Este notebook de EDA e pre-requisito para a Sprint 3.**
 

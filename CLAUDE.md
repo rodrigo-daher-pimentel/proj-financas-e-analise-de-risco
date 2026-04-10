@@ -28,13 +28,17 @@ O projeto deve conter modelo estocástico, simulação e modelo de decisão/otim
       - `Curtailment/` — ETL dos dados de COFF fotovoltaicas (ONS). Contém `HANDOFF.md` com instruções completas para coleta e integração na Consolidação
       - `Consolidação.ipynb` — merge dos três datasets, filtro para Belmonte + Nordeste
   - `2/` — Otimização determinística com informação perfeita
-    - `1 - Otimizacao de Despacho.ipynb` — formulação e execução do LP diário × 980 dias, exportação do parquet de resultados
-    - `2 - Analise de Resultados.ipynb` — análise global, estratificação mensal, VaR/CVaR, heatmap, tipo de dia, capture rate
-    - `3 - Sensibilidades.ipynb` — sensibilidades a eficiência round-trip, degradação e dimensionamento (P_max × E_max)
-    - `4 - Bootstrap.ipynb` — Bootstrap A (blocos de dias inteiros) e B (horas independentes), comparação e síntese
+    - `1 - Otimizacao de Despacho/` — formulação e execução do LP diário × 980 dias, exportação do parquet de resultados
+      - `notebook.ipynb`, `outputs.md`, `files/`
+    - `2 - Analise de Resultados/` — análise global, estratificação mensal, VaR/CVaR, heatmap, tipo de dia, capture rate
+      - `notebook.ipynb`, `outputs.md`, `files/`
+    - `3 - Sensibilidades/` — sensibilidades a eficiência round-trip, degradação e dimensionamento (P_max × E_max)
+      - `notebook.ipynb`, `outputs.md`, `files/`
+    - `4 - Bootstrap/` — Bootstrap A (blocos de dias inteiros) e B (horas independentes), comparação e síntese
+      - `notebook.ipynb`, `outputs.md`, `files/`
     - `resultados_despacho.parquet` — 980 linhas com receitas diárias, delta, métricas de PLD
     - `EDA/` — Análise Exploratória de Dados (pré-requisito para Sprint 3)
-      - `Analise Exploratoria.ipynb` — perfis intradiários, ACF/PACF, distribuições marginais, correlação PLD × FC, decomposição sazonal, spread, estacionaridade
+      - `notebook.ipynb`, `outputs.md`, `files/`
       - `HANDOFF.md` — especificação das análises requeridas
     - `README.md`, `Bootstrap.md` — documentação dos resultados e HANDOFFs
   - `3/` — Otimização estocástica (FC como incerteza, PLD conhecido, bateria fixa)
@@ -65,7 +69,7 @@ Esses números são o upper bound teórico (informação perfeita sobre PLD e FC
 
 | Métrica | Valor |
 |---|---|
-| Valor anual do BESS (delta anualizado) | R$ 5,27M (IC 95%: R$ 4,77M–5,75M) |
+| Valor anual do BESS (delta anualizado) | R$ 5,04M (IC 95%: R$ 4,60M–5,46M) |
 | Incremento sobre receita baseline | 4,63% (R$ 109M → R$ 114M/ano) |
 | Mediana do delta diário | R$ 30 (média R$ 14.424) — distribuição dominada pela cauda direita |
 | Dias com delta > 0 | 491 / 980 (50,1%) |
@@ -218,3 +222,12 @@ O fator de capacidade do ONS (geração verificada / capacidade instalada) já e
 - **Linguagem**: Python
 - **Python path**: `python` (não `python3`)
 - **Dados sensíveis**: não expor dados brutos fora do diretório
+
+## graphify
+
+This project has a graphify knowledge graph at graphify-out/.
+
+Rules:
+- Before answering architecture or codebase questions, read graphify-out/GRAPH_REPORT.md for god nodes and community structure
+- If graphify-out/wiki/index.md exists, navigate it instead of reading raw files
+- After modifying code files in this session, run `python3 -c "from graphify.watch import _rebuild_code; from pathlib import Path; _rebuild_code(Path('.'))"` to keep the graph current

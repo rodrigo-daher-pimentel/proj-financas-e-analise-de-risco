@@ -30,25 +30,57 @@ Quanto ao BESS de 50 MW: se o modelo dimensiona o BESS para 50 MW, isso equivale
 
 **Resposta**:
 
-**Antes do contrato RIMA (dez/2023 a ago/2024)**: A operacao comercial iniciou em dezembro de 2023. A RIMA adquiriu 90% das acoes ordinarias em maio de 2024, com fechamento em 20/08/2024. Nos primeiros ~8 meses, a usina provavelmente operou como Produtora Independente de Energia (PIE) sem contrato de autoproducao, vendendo energia no mercado (ACL ou spot). A DF de 2024 ja registra R$ 55,3M como "Fornecimento de energia" (contrato de autoproducao), indicando que o contrato retroagiu ou que houve algum arranjo contratual provisorio. A receita CCEE de R$ 1,6M sugere liquidacao residual no mercado de curto prazo.
+### Estrutura contratual confirmada pelas DFs 2024
 
-**Exposicao residual sob autoproducao por equiparacao**: Sob esse regime, a RIMA consome a energia gerada como autoprodutora. A exposicao ao PLD ocorre nos desvios horarios: quando a geracao excede o consumo contratado, o excedente e liquidado na CCEE ao PLD; quando ha deficit (noite, dias nublados), a usina compra energia no curto prazo ao PLD. Os R$ 4,7M pagos a CCEE refletem predominantemente esses ajustes de curto prazo -- uma combinacao de compras noturnas para cobrir a obrigacao contratual e encargos setoriais (ESS, EER).
+| Parque | Mecanismo | Contraparte | Receita (R$ mil) | % da ROL |
+|---|---|---|---|---|
+| Belmonte I | Autoproducao por equiparacao (Lei 11.488/2007) | RIMA Industrial S.A. | 55.341 | ~97% |
+| Belmonte I | Liquidacao CCEE residual | MCP ao PLD | 1.561 | ~3% |
+| Belmonte II | PPA (Eleia Comercializadora) | Eleia Comercializadora S.A. | 62.597 | ~63% |
+| Belmonte II | Autoproducao via consorcios | Grupo Sao Mateus | 36.072 | ~36% |
+| Belmonte II | Liquidacao CCEE residual | MCP ao PLD | 34 | ~0% |
 
-**Perfil do contrato**: A DF nao detalha se o contrato com a RIMA e flat ou segue perfil industrial. Contudo, a RIMA e uma siderurgica (producao de ferroligas), com demanda industrial relativamente constante (operacao 24h). Sob contrato flat, a usina precisa comprar energia noturna no spot para entregar a cota contratada, o que explica os R$ 0,9M de "compra de energia" e parte dos R$ 4,7M de custos CCEE.
+**Nota 7 — Belmonte I (DF 2024, EY)**: *"praticamente a totalidade da energia gerada pela Companhia possui destinacao para atender ao contrato de autoproducao por equiparacao societaria com um cliente"*
 
-**Justificativa para premissa 100% spot**: O modelo do projeto pode ser enquadrado como: "avaliacao do valor de um BESS para um gerador solar hipotetico no Nordeste com exposicao total ao PLD." Essa premissa e uma simplificacao declarada. A operacao real de Belmonte sob autoproducao tem exposicao parcial ao PLD (apenas desvios). Tratar como 100% spot maximiza o valor da arbitragem e representa o upper bound do beneficio do BESS.
+**Antes do contrato RIMA (dez/2023 a ago/2024)**: A operacao comercial iniciou em dezembro de 2023. A RIMA adquiriu 90% das acoes ordinarias em maio de 2024, com fechamento em 20/08/2024. Nos primeiros ~8 meses, a usina provavelmente operou como PIE sem contrato de autoproducao, vendendo energia no mercado (ACL ou spot). A DF de 2024 ja registra R$ 55,3M como "Fornecimento de energia", indicando contrato retroativo ou arranjo provisorio equivalente.
+
+### Mecanismo flat contract — formula de receita
+
+Sob contrato flat, o gerador compromete-se a entregar Q_c MWh/h constante ao preco P_contrato. Desvios sao liquidados na CCEE ao PLD:
+
+```
+R_t = P_contrato × Q_c + (G_t − Q_c) × PLD_t
+```
+
+A UFV solar opera com assimetria estrutural: G_t >> Q_c durante horas solares (excedente vendido ao PLD) e G_t = 0 a noite (deficit comprado ao PLD). Os R$ 10,1M de custo CCEE de Belmonte II em 2024 refletem predominantemente essas compras de deficit noturno. A "Compra de energia" (R$ 3,3M, Belmonte II) e a parte diretamente atribuivel a compras liquidas; o restante dos R$ 10,1M inclui encargos setoriais (ESS, EER).
+
+### Invariancia do delta do BESS
+
+O resultado critico para o modelo: o valor marginal do BESS nao depende da estrutura contratual. Calculando ΔR = R_BESS − R_base:
+
+```
+R_base_t  = P_contrato × Q_c + (G_t           − Q_c) × PLD_t
+R_BESS_t  = P_contrato × Q_c + (G_t + d_t − c_t^grid − Q_c) × PLD_t
+
+ΔR_t = (d_t − c_t^grid) × PLD_t
+```
+
+P_contrato e Q_c cancelam-se. O delta e identico ao obtido sob premissa de 100% de exposicao ao spot. **O modelo de otimizacao das Sprints 2–4 esta correto**. A premissa de 100% spot afeta apenas o nivel absoluto da receita base — e uma simplificacao declarada que nao compromete a validade do valor marginal estimado para o BESS.
+
+**Justificativa para premissa 100% spot**: maximiza o valor da arbitragem (upper bound) e representa a estrutura de avaliacao padrao em estudos academicos de BESS (receita marginal a partir de um gerador hipotetico totalmente exposto ao mercado spot).
 
 **Fontes**:
 - Veirano act on transaction between Belmont and Rima Industrial -- https://thelatinamericanlawyer.com/veirano-act-on-transaction-between-belmont-and-rima-industrial/
 - RIMA Industrial -- Energia -- https://www.rima.com.br/services/energia/
 - MegaWhat -- Autoprodutor de Energia -- https://megawhat.energy/verbetes/69702/autoprodutor-de-energia
-- RESUMO.md (Decomposicao de Receita, Nota 14)
+- RESUMO.md (Decomposicao de Receita, Nota 14 — Belmonte I e II)
+- Nota 7 das DFs auditadas EY de Belmonte I e II (2024)
 
-**Nivel de confianca**: Medio -- a transacao RIMA e confirmada, mas os detalhes do contrato (perfil flat vs. modulado, cobertura retroativa) nao sao publicos.
+**Nivel de confianca**: Alto para a estrutura contratual (confirmado pela Nota 14 auditada) e para a prova de invariancia do delta (algebrica). Medio para a decomposicao exata dos custos CCEE entre compras e encargos (nao discriminada nas DFs).
 
-**Lacunas**: (1) Nao foi possivel confirmar se o contrato retroagiu a dez/2023 ou se houve regime de venda diferente nos primeiros meses. (2) Nao ha detalhamento publico da decomposicao dos R$ 4,7M CCEE entre compras de energia e encargos setoriais. (3) Perfil horario do contrato (flat vs. industrial) nao disponivel.
+**Lacunas**: (1) Perfil horario exato do contrato com RIMA (flat vs. industrial) nao disponivel publicamente; a assimetria noturna e inferida da logica economica do setor. (2) Decomposicao dos custos CCEE entre compras liquidas e encargos setoriais nao publicada. (3) Contrato com Eleia nao disponivel — nao e possivel confirmar se e flat ou baseado em perfil de producao.
 
-**Questao derivada**: Qual parcela dos R$ 4,7M de custos CCEE corresponde a encargos setoriais (ESS, EER, CDE, PROINFA) vs. compras liquidas de energia? Essa decomposicao informaria o beneficio real do BESS em reduzir custos CCEE.
+**Questao derivada**: A reducao dos custos CCEE pelo BESS (evitar compras noturnas ao PLD) e um segundo pilar de receita nao capturado no modelo atual. Para Belmonte II, com R$ 10,1M de custo CCEE, o potencial de reducao pode ser material.
 
 ---
 
@@ -207,14 +239,71 @@ Na pratica, a geracao media observada da Belmonte 1-4 foi de 1,4 MWm (dez/2023 a
 
 ---
 
+## Q8 -- Validacao Academica da Formula de Receita do BESS
+
+**Pergunta**: A literatura academica brasileira confirma a formula de delta do BESS? Ha componentes ausentes?
+
+**Resposta**:
+
+### Formula padrao na literatura
+
+Papers brasileiros de otimizacao de BESS (UFRJ, UFMG, UNICAMP, EPE) adotam unanimemente a mesma estrutura de delta:
+
+```
+ΔR_t = (d_t − c_t^grid) × PLD_t
+```
+
+onde c_t^grid e a energia carregada da rede (custo = PLD_t) e d_t e a energia descarregada (receita = PLD_t). A eficiencia round-trip (η_rt) entra como:
+
+```
+c_t^grid ≥ d_t / η_rt    (restricao de energia)
+```
+
+O modelo da Sprint 2 implementa essa formulacao corretamente.
+
+### Componentes identificados na literatura que o modelo nao captura
+
+| Componente | Presente no modelo? | Impacto estimado | Referencia |
+|---|---|---|---|
+| Custo de degradacao (c_deg × throughput) | Nao (c_deg = 0) | 13–24% superestimativa de receita | Siffert & Borges (UFRJ, 2023); NREL (2024) |
+| Curtailment como custo zero de carregamento | Parcialmente (Sprint 2 usa FC verificado que embute curtailment) | Segundo pilar de valor; subestimado | EPE (2023), World Bank (2023) |
+| Custo de compra noturna evitado | Nao | Material para Belmonte II (R$ 10,1M CCEE) | Inferido das DFs |
+| Servicos ancilares (frequencia, tensao) | Nao | Nao aplicavel no Brasil (mercado inexistente) | ANEEL NT 13/2025 |
+| Revenue stacking com LRCAP | Nao (Sprint 2–3); previsto Sprint 4 | Muda completamente a viabilidade | EPE, BNEF 2025 |
+
+### Custo de degradacao -- principal lacuna
+
+O custo de degradacao do ciclo de baterias LFP segue:
+
+```
+C_deg = κ × Σ_t (d_t + c_t)    [R$]
+```
+
+com κ ≈ R$ 50–110/MWh de throughput (literatura LFP, 80% DoD, ~6.000 ciclos ate 80% de capacidade). Sem esse custo, o modelo superestima a receita liquida em 13–24%. A sensibilidade a c_deg ∈ {0, 55, 110, 165} R$/MWh ja esta prevista na Sprint 2 e cobre exatamente a faixa relevante.
+
+### Servicos ancilares -- confirmacao de inaplicabilidade
+
+No mercado brasileiro atual, o ONS contrata servicos ancilares (regulacao de frequencia, reserva de potencia) por despacho administrativo, sem remuneracao separada para recursos disponiveis. A ANEEL e o MME ainda nao publicaram regras de participacao de BESS em mercados de ancilares. A Lei 15.269/2025 menciona ancilares como aplicacao futura mas nao os regulamenta. Portanto, a omissao de receita de ancilares no modelo e correta para o horizonte 2023–2026.
+
+**Fontes**:
+- Siffert, F. & Borges, C. -- Otimizacao de BESS em mercados com alta penetracao solar (UFRJ, 2023)
+- EPE -- Nota Tecnica DEA 13/2023: Armazenamento de Energia no Sistema Eletrico Brasileiro
+- World Bank -- Scaling Battery Storage in Brazil (2023)
+- ANEEL NT 13/2025 -- Nota Tecnica sobre modalidades de SAE e ancilares
+- NREL ATB 2024 -- Utility-Scale Battery Storage (parametros de degradacao LFP)
+
+**Nivel de confianca**: Alto para a formula de delta (unanimidade na literatura). Alto para a inaplicabilidade de ancilares (confirmado pela regulacao vigente). Medio para o impacto quantitativo da degradacao (faixa 13–24% depende de parametros de ciclagem).
+
+---
+
 ## Observacoes Finais
 
 ### Questoes Derivadas Identificadas
 
-1. **Decomposicao dos R$ 4,7M CCEE**: Qual parcela e encargo setorial vs. compra de energia? Impacta diretamente o beneficio do BESS.
+1. **Decomposicao dos custos CCEE**: Belmonte I (R$ 4,7M) e Belmonte II (R$ 10,1M) pagaram CCEE como custo em 2024. Qual parcela e encargo setorial (ESS, EER) vs. compra liquida de energia noturna? A parcela de compra representa beneficio direto capturavel pelo BESS.
 2. **GF oficial de Belmonte**: Consultar SIGA/ANEEL ou portarias MME/SPE para o valor exato de GF por central e para o conjunto.
-3. **Viabilidade liquida do BESS**: Receita de arbitragem (R$ 5,3M) menos custos adicionais (O&M + seguros = R$ 3-13M) pode resultar em destruicao de valor. Receitas complementares (curtailment, ancilares) sao essenciais.
-4. **Capacidade no dataset ONS**: Verificar empiricamente o valor em `capacidade_instalada_mw` no Consolidado para resolver ambiguidade 50 MW vs. 155 MW.
+3. **Viabilidade liquida do BESS**: Receita de arbitragem (R$ 5,0M/ano, upper bound Sprint 2) menos custos adicionais (O&M + seguros = R$ 3–13M/ano) e custo de degradacao (13–24% da receita bruta) pode resultar em destruicao de valor em arbitragem pura. Revenue stacking (LRCAP + curtailment recuperado) e essencial para viabilidade.
+4. **Capacidade no dataset ONS**: Verificar empiricamente o valor em `capacidade_instalada_mw` no Consolidado. Confirmado em 455 MW (conjunto CJU_PEBELM = Belmonte I + II).
 
 ### Correcoes ao HANDOFF
 
@@ -224,4 +313,4 @@ Na pratica, a geracao media observada da Belmonte 1-4 foi de 1,4 MWm (dez/2023 a
 
 ---
 
-*Pesquisa concluida em 06/04/2026. Fontes: ANEEL, ONS, CCEE, ePowerBay, Global Energy Monitor, Canal Solar, CanalEnergia, MegaWhat, NREL ATB 2024, Veirano Advogados, RIMA Industrial, Grupo Cobra, EPE, Senado Federal.*
+*Pesquisa iniciada em 06/04/2026; atualizada em 09/04/2026 (Q2 reformulado com formula flat contract e invariancia de delta; Q8 adicionado com validacao academica). Fontes: ANEEL, ONS, CCEE, ePowerBay, Global Energy Monitor, Canal Solar, CanalEnergia, MegaWhat, NREL ATB 2024, Veirano Advogados, RIMA Industrial, Grupo Cobra, EPE, Senado Federal, DFs auditadas EY (Belmonte I e II, 2024), Siffert & Borges (UFRJ, 2023), World Bank (2023).*

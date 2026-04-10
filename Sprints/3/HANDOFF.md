@@ -10,7 +10,7 @@ A Sprint 2 resolveu o problema de despacho otimo de um BESS acoplado a UFV Conju
 |---|---|
 | E[Delta diario] (valor do BESS) | R$ 14.424 |
 | IC 95% (Bootstrap A) | [R$ 13.064, R$ 15.753] |
-| Delta anualizado | R$ 5,27M [4,77M, 5,75M] |
+| Delta anualizado | R$ 5,04M [4,60M, 5,46M] |
 | Receita anual com BESS | R$ 114,0M |
 | Receita anual sem BESS | R$ 109,0M |
 | Incremento percentual | 4,63% |
@@ -190,7 +190,7 @@ Variar lambda em {0, 0.1, 0.25, 0.5, 0.75, 1.0} e plotar E[Receita] vs. CVaR_95%
 | Metrica | Sprint 2 (info perfeita) | Sprint 3 (FC estocastico) |
 |---|---|---|
 | E[Delta] diario | R$ 14.424 | ? |
-| Delta anualizado | R$ 5,27M | ? |
+| Delta anualizado | R$ 5,04M | ? |
 | VaR 95% | R$ 0 | ? |
 | CVaR 95% | R$ 0 | ? |
 
