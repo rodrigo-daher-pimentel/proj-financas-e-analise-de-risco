@@ -278,3 +278,87 @@ mcp__jupyter__use_notebook(
     mode="create"
 )
 ```
+
+---
+
+## Adicoes recomendadas pela auditoria academica (2026-04-21)
+
+Estas adicoes fortalecem a Sprint 4 sem alterar o core metodologico. Ordenadas por prioridade da auditoria (ranking completo em `Extensoes.md`).
+
+### Adicao A -- Dependencia conjunta PLD x FC (Prioridade 5, *blocker*)
+
+A reamostragem de dias inteiros ja especificada na secao "Geracao de cenarios" preserva empiricamente a correlacao cruzada PLD x FC. A auditoria ressalta que esta e condicao *necessaria* da Sprint 4, nao apenas desejavel: tratar PLD e FC como independentes sobrestima sistematicamente o valor do BESS porque ignora a correlacao negativa intradia (sol alto reduz PLD via merit order) e a correlacao positiva sazonal (mes seco com PLD alto e mais horas de sol).
+
+**Validacao obrigatoria no notebook**: apos gerar os cenarios, calcular correlacao de Pearson (ou Spearman) entre PLD_h e FC_h dentro de cada cenario e comparar com a correlacao empirica do consolidado. Divergencia material (>0,1 em magnitude) indica que o bootstrap nao preservou a estrutura. Esforco: 2-3 celulas.
+
+**Alternativa sofisticada** (apenas se necessario): gerar cenarios conjuntos por copula gaussiana ou C-vine sobre (PLD_h, FC_h) marginal condicional a hora do dia e mes. Esforco: 8-12 celulas. Justificado apenas se o EDA identificar nao-linearidade material na dependencia.
+
+Referencia: AWAD et al. (2021); SHAPIRO; DENTCHEVA; RUSZCZYNSKI (2021).
+
+### Adicao B -- LRCAP 2026 como decisao binaria de primeiro estagio (Prioridade 7)
+
+A formulacao atual trata apenas (P_max, E_max) como decisoes de primeiro estagio. A auditoria recomenda incluir uma **decisao binaria adicional** z in {0,1} no primeiro estagio: "participa do LRCAP 2026". Se z = 1:
+- trava-se receita fixa anual R_LRCAP ~ R$ 1,25 milhao/MW/ano x P_max (ABSAE, 2025)
+- impoe-se compromisso operacional no segundo estagio: potencia maxima por 4 horas diarias no pico (18h-22h)
+- compromisso de 10 anos com inicio em ago/2028
+- eficiencia minima 85%, tecnologia grid-forming obrigatoria
+
+Funcao objetivo atualizada:
+```
+max  -c_inv(P_max, E_max) + z * R_LRCAP * P_max + V(Q(x, z, xi))
+s.a.  z in {0,1}
+      Se z = 1: restricoes adicionais no segundo estagio (disponibilidade no pico)
+```
+
+Esforco: 15-25 celulas. Ganho academico: coloca o trabalho alinhado a decisao real de mercado. Revenue stacking altera materialmente a viabilidade economica: com LRCAP, receita anual passa de ~R$ 5M para ~R$ 68M para 50 MW.
+
+**Opcao pragmatica de menor esforco**: dois cenarios regulatorios paralelos (com e sem LRCAP) em vez de decisao endogena, reportando payback e viabilidade em ambos. Evita o LP misto-inteiro.
+
+Referencia: ABSAE (2025); EIXOS (2025); ANEEL. Leiloes de Reserva de Capacidade de 2026, 2026.
+
+### Adicao C -- Benchmark LP vs. MIP em amostra (Prioridade 6)
+
+Antes de resolver o grid completo, em amostra aleatoria de 20 pontos (dias x configuracoes), rodar o LP padrao e um MIP com variaveis binarias explicitas para carga/descarga. Confirmar empiricamente que as solucoes coincidem, validando a condicao de Prat, Lusby e Pinson (2025) de relaxacao LP exata sob PLD >= 0. Esforco: 3-5 celulas. Evidencia empirica direta; "seguro" metodologico barato que previne critica de banca.
+
+Referencia: PRAT, E.; LUSBY, R.; PINSON, P. arXiv:2508.12999, 2025.
+
+### Adicao D -- Horizonte de investimento e valor residual documentados (Prioridade 9)
+
+Explicitar no texto da Sprint 4 que o modelo e dois estagios com segundo estagio representativo de um ano, e que o VPL do investimento e obtido anualizando a receita esperada via FRC. Reportar que isto e aproximacao de um problema multi-estagio completo, e discutir a ordem de grandeza do erro.
+
+Itens a declarar:
+1. VSS anual multiplicado pelo fator de anuidade para obter VPL.
+2. Degradacao tratada como custo linear por throughput, nao endogena ano a ano.
+3. Para analise multi-estagio completa, tecnicas SDDP (FÜLLNER; REBENNACK, 2023) estariam fora do escopo.
+
+Esforco: texto no HANDOFF + 1-2 celulas de explicacao. Previne critica de banca sobre tratamento de horizonte de 15 anos em modelo "snapshot".
+
+Referencia: SHAPIRO; DENTCHEVA; RUSZCZYNSKI (2021), capitulos sobre modelos multi-estagio.
+
+### Adicao E -- Cenarios conjuntos com curtailment (Prioridade 2 aplicada a Sprint 4)
+
+A reamostragem de dias inteiros deve incluir o vetor de curtailment horario (curtailment_mw_t, cod_razaorestricao_t) ao lado de (PLD_t, FC_t). Cada cenario passa a ser um trio de vetores de 24 horas. A dinamica do SoC absorve carga a custo zero de razao energetica e carga a custo PLD de razao de confiabilidade/externa, como especificado em `Extensoes.md`.
+
+Justificativa de ordem operacional: preservar a dependencia entre FC alto, PLD baixo e curtailment intenso no mesmo cenario. Separar qualquer uma das tres variaveis produz cenarios que nao refletem a realidade causal do Nordeste.
+
+### Watch-list de riscos especificos da Sprint 4
+
+| Risco | Mitigacao |
+|---|---|
+| Explosao combinatoria (PLD + FC + curtailment conjuntos x grid sizing) | Scenario reduction via Dupacova-Roemisch (2003); benchmark inicial com S = 20 cenarios pos-reducao |
+| VSS sensivel a numero de cenarios | Reportar VSS para S em {5, 20, 50} e faixa, nao valor pontual |
+| Regime shift Lei 15.269/2025 | Cenarios regulatorios "merchant puro" e "merchant + LRCAP" paralelos (ver Adicao B) |
+| LP degenerado para alpha = 0,99 | Manter alpha = 0,95 como padrao; sensibilidade em {0,90; 0,95} |
+| Superficie de valor achatada | Refinar grid na regiao promissora apos sweep inicial |
+
+### Estrutura revisada do notebook
+
+A estrutura original de 10 secoes permanece valida. Integracoes:
+
+| Adicao | Secao existente | Ajuste |
+|---|---|---|
+| A. Correlacao PLD x FC | 3. Geracao de cenarios | Validacao estatistica apos bootstrap |
+| B. LRCAP | 2. Premissas financeiras + 4. Modelo + 7. Grid | Cenarios paralelos ou binaria no 1o estagio |
+| C. LP vs. MIP | 4. Modelo estocastico | Subsecao de validacao |
+| D. Horizonte/residual | 2. Premissas financeiras | Texto explicativo |
+| E. Curtailment conjunto | 3. Geracao de cenarios | Novo campo no vetor de cenarios |
