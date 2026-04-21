@@ -224,3 +224,48 @@ A defasagem e de 4 a 8 anos em relacao a mercados maduros. Contudo, a Lei 15.269
 2. O fato gerador do ICMS existe quando a energia nunca transita pela rede (carga propria, medicao conjunta)?
 3. O empilhamento de receitas (arbitragem + ancilares + capacidade) e viavel regulatoriamente apos a regulamentacao?
 4. O LRCAP de baterias (abril/2026) pode servir como proxy de preco para receita fixa de BESS no projeto?
+
+---
+
+## Achados da Auditoria Academica (2026-04-21)
+
+### A1 -- Lei 15.269/2025 altera regime de ressarcimento por curtailment -- impacto direto no modelo
+
+A Lei 15.269/2025 alterou o regime de ressarcimento por curtailment em tres categorias distintas:
+
+| Categoria COFF | Regime pre-Lei 15.269 | Regime pos-Lei 15.269 |
+|---|---|---|
+| Indisponibilidade externa (Tipo I) | Ressarcimento sob REN 1.030/2022 | Ressarcimento mantido |
+| Razao de confiabilidade (Tipo II) | Sem ressarcimento | **Ressarcimento novo** |
+| Razao energetica (Tipo III) | Sem ressarcimento | Mantido sem ressarcimento |
+
+Implicacao para o modelo: a premissa do projeto de custo marginal zero para carregamento do BESS a partir de curtailment vale integralmente apenas para razao energetica. Para razao de confiabilidade e externa, contar a energia como custo zero simultaneamente a computar ressarcimento por ESS gera dupla contagem de receita. O ONS projeta 96% dos cortes em 2029 como razao energetica (INSTITUTO ACENDE BRASIL, 2025), preservando a tese central, mas a desagregacao e necessaria para defensibilidade academica.
+
+**Referencias**: BRASIL. Lei n. 15.269/2025; ANEEL. REN 1.030/2022; INSTITUTO ACENDE BRASIL. 2025.
+
+### A2 -- LRCAP 2026: parametros para incorporacao como receita stacked na Sprint 4
+
+O LRCAP 2026 representa oportunidade academica material para a Sprint 4, primeiro leilao de BESS do Brasil. Parametros consolidados:
+
+- Potencia minima: 30 MW (atendido pela configuracao 50 MW do projeto)
+- Compromisso: potencia maxima por 4 horas diarias no pico (atendido pela configuracao 200 MWh)
+- Recarga completa: em ate 6 horas
+- Eficiencia minima: 85%
+- Tecnologia: grid-forming obrigatoria
+- Contrato: 10 anos, receita fixa em 12 parcelas mensais
+- Inicio de suprimento: 01/08/2028
+- **Receita estimada (ABSAE, 2025)**: R$ 1,25 milhao/MW/ano para o BESS vencedor, ~25% abaixo do teto de termeletricas (R$ 2,9 milhao/MW/ano)
+
+Para 50 MW: receita potencial de R$ 62,5 milhoes/ano (contrato de capacidade puro, antes de custos operacionais). A incorporacao na Sprint 4 via decisao binaria "participa do LRCAP" no primeiro estagio transforma o trabalho em analise alinhada a decisao real de mercado. Prioridade 7 da auditoria (esforco alto, 15-25 celulas, mas ganho academico significativo).
+
+**Referencias**: ANEEL. Leiloes de Reserva de Capacidade de 2026. 2026; ABSAE. Baterias podem gerar economia superior a R$ 3 bilhoes por ano no LRCAP. 2025; EIXOS. Potencia comprada, tecnologia importada: os limites do LRCAP 2026. 2025.
+
+### A3 -- Posicionamento do Brasil vs. internacional: defasagem de 4 a 8 anos, acelerando
+
+Referencia compilada para situar o arcabouco brasileiro frente a benchmarks maduros:
+- EUA: FERC Order 841 (2018), IRA (2022, ITC 30% para BESS standalone). Brasil criou marco legal apenas em novembro de 2025.
+- Australia: FCAS operando com BESS ha anos; liquidacao em 5 minutos desde 2025. Brasil nao contratou servicos ancilares de baterias ate a data.
+- Europa: Diretiva de Design do Mercado proibe dupla tributacao de energia armazenada (Clean Energy Package).
+- Chile: >1 GW instalado, meta de 6 GW ate 2030.
+
+A Lei 15.269, o REIDI e o LRCAP 2026 representam aceleracao substantiva. Relevancia: situa o trabalho em contexto internacional e justifica a parcela de riscos regulatorios em aberto como limitacao explicita (nao como falha do modelo).

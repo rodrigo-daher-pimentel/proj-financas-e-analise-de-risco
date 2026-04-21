@@ -213,3 +213,27 @@ O bloco de pesquisa revela um argumento coerente para o papel do BESS:
 6. A modelagem 100% spot e valida como caso-base e fornece um upper bound do valor do BESS em termos de arbitragem pura (Q6).
 
 Essa cadeia fundamenta a motivacao do modelo de otimizacao estocastica: o BESS transforma o perfil de receita da usina solar, mitigando a canibalizacao e capturando spreads intra-diarios que, de outra forma, seriam perdidos.
+
+---
+
+## Achados da Auditoria Academica (2026-04-21)
+
+### A1 -- Dependencia conjunta PLD x FC no Nordeste: vies direcional, nao aleatorio
+
+A correlacao negativa intradia entre geracao solar e PLD documentada neste bloco (canibalizacao via merit order) tem implicacao direta para a Sprint 4. Tratar PLD e FC como independentes na geracao de cenarios sobrestima sistematicamente o valor do BESS: o modelo passa a amostrar estados (PLD baixo, FC alto) e (PLD alto, FC baixo) em proporcoes que nao correspondem a realidade empirica, onde ambos caminham juntos por razao causal.
+
+Esse vies e direcional, nao aleatorio -- nao desaparece com aumento de cenarios. A correcao canonica e gerar cenarios conjuntos por copula sobre (PLD_h, FC_h) marginal condicional a hora do dia e ao mes. Alternativa mais simples: reamostragem por blocos de dias inteiros, que preserva a dependencia empirica sem impor estrutura parametrica. A infraestrutura de bootstrap A da Sprint 2 ja permite a extensao para cenarios conjuntos.
+
+A auditoria classifica esta lacuna como *blocker* da Sprint 4. Prioridade 5, esforco 8-12 celulas.
+
+### A2 -- Quantificacao empirica do capture rate de Belmonte: acao prioritaria
+
+O capture rate solar especifico de Belmonte nao e publicado e permanece lacuna material da Sprint 3/4. Com os dados do Consolidado.parquet (PLD horario Nordeste x geracao horaria Belmonte), o calculo e direto:
+
+$$\text{Capture Rate}_{Belmonte} = \frac{\sum_h G_h \cdot PLD_h / \sum_h G_h}{\sum_h PLD_h / 24 \cdot N_{dias}}$$
+
+A estimativa de 60-80% por analogia europeia deve ser substituida pelo valor empirico real como parte da EDA da Sprint 3. Alem da serie anual, reportar capture rate mensal captura o efeito sazonal do curtailment e do PLD.
+
+### A3 -- Canibalizacao como contexto, nao como variavel do modelo
+
+A canibalizacao solar e bem documentada como tendencia estrutural (curtailment 13% em 2024, projetado 23,5% em 2026 pelo ONS), mas o modelo do projeto nao projeta o capture rate futuro -- trabalha com a amostra historica jul/2023-mar/2026. Essa escolha e defensavel, mas a secao de limitacoes deve explicitar que os resultados sao condicionais ao regime observado e nao capturam potencial aceleracao da canibalizacao com expansao solar futura (6 GW adicionais no PDE 2030, ate 70 GW em GD).

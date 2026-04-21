@@ -471,3 +471,35 @@ Primeiro BESS colocalizado aprovado: Sol de Brotas 7 (1,25 MW / 5 MWh) em Uibai-
 5. **Spread teorico maximo para arbitragem (2026)**: R$ 57,31 (PLDmin) a R$ 1.611,04/MWh (PLDmax Horario). Na pratica, o PLD raramente atinge os extremos, mas a concentracao no piso durante horas solares no Nordeste e estrutural.
 
 6. **Contexto regulatorio favoravel ao BESS**: a Lei 15.269/2025 reconhece armazenamento como infraestrutura estrategica. Primeiro BESS colocalizado aprovado pela ANEEL em abril/2026. Regulamentacao detalhada ainda pendente.
+
+---
+
+## Achados da Auditoria Academica (2026-04-21)
+
+Complementos derivados de revisao sistematica da literatura 2020-2026.
+
+### A1 -- Premissa "PLD deterministico" na Sprint 3: defensavel com ressalva, nao fragil
+
+A caracterizacao do PLD como deterministico na Sprint 3 foi identificada pela auditoria como a premissa mais exposta a critica academica, mas com veredito final de *defensavel com ressalva*, nao *falha*. O PLD horario e formalmente divulgado em D-1 pela CCEE como preco de liquidacao de curto prazo baseado em rodada unica do DESSEM (SANTOS et al., 2020). Entre a divulgacao e a hora efetiva de operacao, havia desvios entre o despacho programado e a realizacao operacional que nao afetam o PLD contabil -- o PLD publicado e o que vale para liquidacao.
+
+Para um agente puramente tomador de PLD, o PLD divulgado em D-1 e o preco que define a receita da arbitragem, e trata-lo como deterministico e correto.
+
+**Recomendacao (adicao de prioridade alta)**: a forma mais barata de fortalecer a premissa nao e reprocessar todo o modelo com PLD como variavel aleatoria, mas aplicar choques multiplicativos ao PLD observado (ex.: +- 10% uniforme, +- 20% em dias de seca, +30% em horas de pico) e repetir o SP com FC estocastico + PLD perturbado. A analise oferece evidencia empirica da robustez da politica a miscalibracao do PLD sem exigir modelagem estocastica completa.
+
+**Referencias**: SANTOS, T. N.; DINIZ, A. L.; SABOIA, C. H.; CABRAL, R. N.; CERQUEIRA, L. F. Hourly pricing and day-ahead dispatch setting in Brazil: the DESSEM model. *Electric Power Systems Research*, v. 189, 2020; WU, Y.; XU, B.; ANDERSON, J. Energy Storage Arbitrage Under Price Uncertainty: Market Risks and Opportunities. arXiv:2501.08472, 2025.
+
+### A2 -- Volatilidade do PLD brasileiro: caracterizacao ARMA-GARCH
+
+Leite e Lima (2023) ajustam ARMA-GARCH ao PLD brasileiro e demonstram que a serie e fortemente dependente do nivel dos reservatorios e da afluencia hidrologica, com volatilidade assimetrica entre regimes seco e umido. Para 2026, o piso regulatorio esta em R$ 57,31/MWh, o maximo estrutural em R$ 785,27/MWh e o maximo horario em R$ 1.611,04/MWh (amplitude de quase 28 vezes entre piso e teto horario). Essa faixa teorica e ampla, mas dias em que o PLD atinge maximo horario sao eventos de cauda.
+
+Relevancia para a Sprint 3: a caracterizacao ARMA-GARCH serve de referencia para calibrar magnitudes de choque estocastico em A1 sem precisar implementar o modelo completo.
+
+**Referencia**: LEITE, A. L. S.; LIMA, M. V. A. A GARCH Model to Understand the Volatility of the Electricity Spot Price in Brazil. *International Journal of Energy Economics and Policy*, v. 13, n. 5, p. 332-338, 2023.
+
+### A3 -- Alerta de risco: mudanca de regime do PLD em outubro de 2025
+
+Em outubro de 2025 a CCEE atualizou as funcoes de custo futuro do NEWAVE e DECOMP. Funcoes de custo futuro alteradas produzem regimes de PLD diferentes, e aplicar politica calibrada em regime antigo a dados novos leva a desempenho degradado. Severidade *alta*. Deteccao via teste de quebra estrutural (Chow, CUSUM) em PLD por submercado. Mitigacao: segmentar o periodo de analise em regimes pre e pos outubro de 2025 e reportar resultados por regime.
+
+### A4 -- Sinal: projeto Meta II (PLD ex-post) nao afeta o projeto academico
+
+A consulta publica do MME de marco de 2026 sobre PLD ex-post (implementacao prevista para 30/06/2028) e contexto regulatorio relevante mas nao afeta o dataset historico nem o modelo operacional proposto. O projeto pode citar como extensao de horizonte de pesquisa futura.

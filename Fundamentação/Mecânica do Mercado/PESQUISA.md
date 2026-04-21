@@ -216,3 +216,36 @@ O Conjunto Belmonte (Solatio, 810 MWp) inclui usinas que venceram leilao de ener
 2. **PLDmax Horario vs. Estrutural**: qual e a frequencia empirica de ocorrencia de precos acima do teto estrutural (entre R$ 785 e R$ 1.611/MWh para 2026)? Isso afeta a cauda direita da distribuicao e, portanto, o valor da descarga do BESS em eventos extremos.
 
 3. **Risco de submercado para Belmonte**: se a usina tem contrato de entrega no submercado Sudeste mas gera no Nordeste, a diferenca de PLD entre submercados gera exposicao adicional. Esse risco nao e modelado no projeto (que assume liquidacao integralmente no Nordeste).
+
+---
+
+## Achados da Auditoria Academica (2026-04-21)
+
+### A1 -- Invariancia do Delta R a estrutura contratual: condicoes explicitas
+
+A afirmacao do projeto de que o delta de receita (ΔR) introduzido pelo BESS e invariante a estrutura contratual sob PPA flat foi auditada formalmente. O resultado matematico sustenta a premissa estritamente sob tres condicoes:
+
+(a) o PPA e flat (mesmo preco em todas as horas);
+(b) o gerador nao incorre em penalidade por desvio alem da liquidacao ao PLD;
+(c) nao ha limites regulatorios sobre o volume liquidado.
+
+**Casos de quebra**:
+- PPAs com clausulas de sazonalizacao ou de volume minimo quebram (a).
+- Contratos no mercado regulado (LER, LEN) com lastro por garantia fisica e ressarcimentos por indisponibilidade externa ate o limite da garantia introduzem assimetria que quebra (b).
+- O MRE nao se aplica a solar (EPE, 2019), nao invalidando a analise.
+
+Para gerador puramente merchant em ambiente livre com PPA flat bilateral, a premissa e estritamente correta. Para portfolios no ACR ou com clausulas complexas, a premissa quebra por 2-5% tipicamente. **Recomendacao**: explicitar as condicoes (a)-(c) no corpo do trabalho e alertar que a analise demanda correcao especifica para contratos regulados.
+
+### A2 -- Relaxacao LP: piso regulatorio positivo garante exatidao
+
+A relaxacao LP sem binarias para nao-simultaneidade de carga e descarga esta teoricamente protegida para o caso brasileiro. Prat, Lusby e Pinson (2025) demonstram que a relaxacao e exata quando todos os precos sao nao-negativos e a eficiencia round-trip e estritamente menor que 1. O PLD brasileiro tem piso regulatorio positivo (R$ 57,31/MWh em 2026), e nao-negativo por construcao, e satisfaz a condicao.
+
+Mesmo com introducao de custo de carga zero para energia curtailada (conforme premissa do projeto), a condicao permanece satisfeita (todos os precos >= 0). Evidencia empirica adicional pode ser obtida comparando LP e MIP em amostra de 20 dias (prioridade 6 da auditoria).
+
+**Referencia**: PRAT, E.; LUSBY, R.; PINSON, P. arXiv:2508.12999, 2025.
+
+### A3 -- Alerta: regime shift das FCFs em outubro de 2025
+
+Em outubro de 2025 a CCEE atualizou as funcoes de custo futuro do NEWAVE e DECOMP. Funcoes de custo futuro alteradas produzem regimes de PLD diferentes entre o periodo pre (jul/2023-set/2025) e pos (out/2025-mar/2026) da amostra do projeto. Severidade *alta* para a politica ajustada sobre o periodo inteiro.
+
+**Detecao**: teste de quebra estrutural (Chow, CUSUM) em PLD por submercado na fronteira temporal. **Mitigacao**: segmentar o periodo de analise em regimes e reportar resultados por regime. Referencia no risco R2 da secao 5.1 do relatorio de auditoria.

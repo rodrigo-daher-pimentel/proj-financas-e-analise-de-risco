@@ -226,3 +226,35 @@ Data da pesquisa: 2026-04-06
 4. **Regulacao ainda em construcao**: O tratamento tarifario do BESS carregando com energia curtailed nao esta finalizado. Para fins do projeto academico, a premissa de custo zero de energia durante COFF e razoavel, mas deve ser explicitamente declarada como hipotese.
 
 5. **Proximo passo recomendado**: Baixar os datasets de COFF fotovoltaica do ONS Dados Abertos e filtrar para o Conjunto Belmonte, cruzando com os dados de FC e PLD ja disponibilizados na Sprint 1. Isso permitira quantificar o curtailment real da usina e estimar o valor incremental do BESS.
+
+---
+
+## Achados da Auditoria Academica (2026-04-21)
+
+Complementos derivados de revisao sistematica da literatura 2020-2026 e do novo marco regulatorio brasileiro.
+
+### A1 -- Desagregacao de curtailment por razao de restricao (lacuna *blocker* pos-Lei 15.269/2025)
+
+A Lei 15.269/2025 (sancionada em 24 de novembro de 2025) alterou o regime de ressarcimento por curtailment. Cortes por indisponibilidade externa, que ja geravam ressarcimento sob ANEEL (2022), continuam com direito. Cortes por **razao de confiabilidade**, que antes nao geravam, passam agora a gerar direito a ressarcimento. Cortes por **razao energetica** permanecem sem direito a ressarcimento.
+
+A projecao do ONS (INSTITUTO ACENDE BRASIL, 2025) e que 96% dos cortes em 2029 serao por razao energetica, confirmando que a grande massa de curtailment continuara sendo assumida pelos geradores sem compensacao, preservando a tese economica do BESS como instrumento de recuperacao de energia perdida. Para os aproximadamente 4% restantes (confiabilidade e externa), a energia recuperada via BESS pode competir com ressarcimento, introduzindo dupla contagem de receita.
+
+**Recomendacao estrutural**: desagregar curtailment por razao no modelo de receita, aplicando custo marginal zero apenas a energia curtailada por razao energetica, e computando ressarcimento para as outras categorias como receita alternativa nao capturada pelo BESS. O campo `cod_razaorestricao` no dataset COFF permite a classificacao.
+
+Prioridade da auditoria: 2 (apenas abaixo da calibracao de bloco do bootstrap). Esforco: 5-8 celulas (classificacao + adaptacao do modelo de receita + recalibracao das metricas). Aplicavel retroativamente a Sprint 2 e centralmente a Sprints 3 e 4.
+
+**Referencias**: BRASIL. Lei n. 15.269, de 24 de novembro de 2025; ANEEL. Resolucao Normativa n. 1.030, de 26 de julho de 2022; INSTITUTO ACENDE BRASIL. Cortes de geracao: o novo (e preocupante) normal. 2025.
+
+### A2 -- Magnitude do curtailment brasileiro supera benchmarks internacionais
+
+Os numeros brasileiros sao substancialmente mais agudos que os referenciais do NEM australiano (curtailment medio de 4,5% em solar utility-scale em 2024). Canal Solar (2025) documenta 1,2 TWh de energia renovavel perdida entre setembro de 2023 e junho de 2024, com Nordeste concentrando 75% das horas cortadas. Instituto Acende Brasil (2025) calcula 18 TWh perdidos em 12 meses (agosto de 2024 a julho de 2025), aproximadamente 11% do potencial de geracao renovavel.
+
+Relevancia academica: o Nordeste brasileiro opera hoje em patamar de curtailment que, no NEM, seria restrito a poucas usinas extremas. Isso valida a tese de que o valor do BESS por mitigacao de curtailment e estruturalmente maior no Brasil do que no benchmark internacional, reforcando a relevancia da extensao prioritaria do projeto (curtailment especifico de Belmonte).
+
+**Referencia**: EKISTICA; ARENA; CEFC. *Generator Operations Series Report 6: Unlocking Curtailed Solar Energy on the NEM Through Storage*. CEFC, nov. 2022.
+
+### A3 -- Dependencia conjunta PLD x FC na Sprint 4 e impacto sobre curtailment
+
+Tratar PLD e FC como independentes sobrestima o valor do BESS porque ignora a correlacao negativa intradia entre geracao solar e PLD (sol reduz preco via merit order). O curtailment e exatamente o mecanismo que materializa essa correlacao: FC potencial alto + transmissao saturada -> curtailment + PLD no piso. Modelos ingenuos que amostram PLD e FC independentemente implicitamente geram cenarios em que o BESS carrega a preco baixo em horas de FC alto *sem* que exista curtailment, o que nao reflete a realidade operacional do Nordeste.
+
+A extensao prioritaria do projeto (curtailment desagregado) nao resolve esse problema automaticamente: e necessario, na Sprint 4, usar geracao de cenarios conjuntos (via copula ou reamostragem em blocos de dias) para preservar a dependencia empirica entre as tres variaveis (PLD, FC, curtailment).

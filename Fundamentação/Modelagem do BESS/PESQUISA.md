@@ -208,3 +208,39 @@ Esse custo precisa ser comparado ao spread médio capturado pela arbitragem. Se 
 **Lacunas**: (1) Não foi realizada a otimização paramétrica -- a recomendação é uma análise a ser executada. (2) O custo CAPEX específico para o Brasil (incluindo importação, câmbio, BOS) não foi pesquisado. (3) A interação entre dimensionamento e degradação (BESS maior cicla menos profundamente, degradando menos) não foi quantificada.
 
 **Questão derivada**: Qual o fator de capacidade horário máximo observado no dataset da Belmonte? Se FC_max * capacidade_instalada < P_max_BESS, a potência do BESS está superdimensionada e deveria ser reduzida.
+
+---
+
+## Achados da Auditoria Academica (2026-04-21)
+
+Complementos derivados de revisao sistematica da literatura 2020-2026.
+
+### A1 -- Eficiencia round-trip: adotar 0,85 como ponto central (ATB 2024 NREL)
+
+O valor nominal de 0,90 assumido no projeto e levemente otimista em relacao ao benchmark internacional mais citado. O NREL ATB 2024 (COLE; KARMAKAR, 2024) assume eficiencia round-trip de 0,85 para Li-ion utility-scale 4 horas, com base em revisao de 16 fontes publicadas em 2022-2023. Celulas individuais LFP da CALB alcancam 0,94-0,95 em condicoes controladas de laboratorio, mas a eficiencia do sistema BESS completo (incluindo conversor, transformador, perdas auxiliares, autoconsumo) tipicamente fica entre 0,80 e 0,88 em campo.
+
+**Recomendacao operacional**: adotar 0,85 como ponto central em todos os modelos (Sprints 3 e 4) e rodar sensibilidade com 0,80 e 0,90 nos extremos. Esta e mudanca de parametro documentada com referencia, removendo critica facil de banca sobre parametrizacao otimista.
+
+**Referencia**: COLE, W.; KARMAKAR, A. *Cost Projections for Utility-Scale Battery Storage: 2024 Update*. NREL Technical Report NREL/TP-6A40-93281, 2024.
+
+### A2 -- Degradacao como R$/MWh throughput linear: erro documentado de 5-15%
+
+O modelo Energy-Throughput (ET) adotado e o mais comum em LP de arbitragem e reconhecidamente subestima o custo em relacao a modelos baseados em contagem rainflow (XU et al., 2018; MDPI Energies, 2026). A ordem de grandeza do erro fica tipicamente entre 5% e 15% quando o perfil operacional e misto, caindo para o extremo inferior (5-10%) quando o perfil e de ciclos rasos repetitivos -- caso tipico de arbitragem solar de UFV, com carregamento diurno parcial e descarga vespertina parcial.
+
+A abordagem do projeto esta razoavelmente calibrada, mas a auditoria recomenda:
+1. Declarar explicitamente no texto da Sprint 2 e na secao de limitacoes da Sprint 3/4 que o modelo ET subestima modestamente o custo real.
+2. Para a Sprint 4, testar sensibilidade ao custo de degradacao em +- 20% como proxy do erro residual do modelo ET.
+
+Nao e necessario substituir por rainflow, mas e necessario reportar a limitacao.
+
+**Referencia**: XU, B.; OUDALOV, A.; ULBIG, A.; ANDERSSON, G.; KIRSCHEN, D. S. Factoring the Cycle Aging Cost of Batteries Participating in Electricity Markets. *IEEE Transactions on Power Systems*, 2018.
+
+### A3 -- Relaxacao LP sem binarias: condicao suficiente formalmente estabelecida
+
+Prat, Lusby e Pinson (2025) demonstram formalmente que a relaxacao LP e exata quando todos os precos sao nao-negativos e a eficiencia round-trip e estritamente menor que 1. O PLD brasileiro tem piso regulatorio positivo (R$ 57,31/MWh em 2026) e e nao-negativo por construcao regulatoria, o que, combinado com eficiencia round-trip de 0,85-0,90, satisfaz a condicao.
+
+Ressalva relevante pos-introducao de curtailment a custo zero: quando o modelo introduz custo de carga zero para energia curtailada, o "preco sombra" de carga e zero, enquanto o preco de descarga e o PLD horario. A condicao de Prat et al. continua satisfeita (todos os precos sao >= 0) e a relaxacao permanece exata. Nao ha violacao.
+
+**Recomendacao adicional (prioridade 6 da auditoria)**: em amostra aleatoria de 20 dias do consolidado, rodar o LP padrao e um MIP com variaveis binarias explicitas para carga e descarga e confirmar empiricamente que as solucoes coincidem. Evidencia empirica direta a afirmacao teorica e "seguro" metodologico barato (3-5 celulas).
+
+**Referencia**: PRAT, E.; LUSBY, R.; PINSON, P. Sufficient A Priori Conditions for the Linear Relaxation of the Energy Storage Scheduling Problem. arXiv:2508.12999, 2025.

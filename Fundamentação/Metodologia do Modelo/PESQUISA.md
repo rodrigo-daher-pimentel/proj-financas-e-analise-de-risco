@@ -304,3 +304,41 @@ O projeto se apoia em tres pilares teoricos das aulas de ADR. A tabela abaixo ma
 | Valor de lambda | Varrer [0, 1] para fronteira eficiente | Preferencia do investidor (Q4) |
 | Valor de alpha para CVaR | 0.90 / 0.95 / 0.99 | Convencao do setor (Q4) |
 | Definicao do "dia medio" para z_EV | Media anual vs. media mensal | Impacto no VSS (Q5) |
+
+---
+
+## Achados da Auditoria Academica (2026-04-21)
+
+Complementos derivados de revisao sistematica da literatura 2020-2026 realizada como auditoria externa ao projeto.
+
+### A1 -- Calibracao do tamanho de bloco do bootstrap (Politis-White 2004)
+
+O bootstrap por blocos de dias inteiros adotado na Sprint 2 esta direcionalmente correto mas nao calibra o comprimento otimo do bloco. Politis e White (2004) propoem metodo automatico baseado em estimadores espectrais (flat-top kernel sobre a ACF) para selecionar o tamanho otimo de bloco no stationary bootstrap de Politis e Romano (1994). A aplicacao e computacionalmente barata via `arch.bootstrap.optimal_block_length`.
+
+Se a ACF do PLD decai lentamente (tipico por sazonalidade semanal e mensal), o bloco otimo pode ser de 3 a 7 dias, e usar bloco de 1 dia subestima o desvio-padrao da media. Se decai rapidamente (como pode ocorrer em FC solar com forte regime diario), 1 dia e adequado. A recomendacao e calcular o comprimento otimo de bloco para PLD e para delta diario separadamente e comparar ICs obtidos. Esta e a adicao de menor esforco com maior retorno metodologico identificada pela auditoria.
+
+**Referencias**: POLITIS, D. N.; WHITE, H. Automatic Block-Length Selection for the Dependent Bootstrap. *Econometric Reviews*, v. 23, n. 1, p. 53-70, 2004; POLITIS, D. N.; ROMANO, J. P. The Stationary Bootstrap. *Journal of the American Statistical Association*, v. 89, n. 428, p. 1303-1313, 1994.
+
+### A2 -- Validacao out-of-sample walk-forward
+
+A pratica canonica de SAA na literatura e dividir a serie em janelas de treino (cenarios) e teste (realizacoes), ajustar a politica no treino e avaliar desempenho ex-post (SHAPIRO; DENTCHEVA; RUSZCZYNSKI, 2021). Sem isto, o VSS pode ser superestimado por overfitting ao conjunto de cenarios. Com 980 dias, uma divisao 70/30 ou walk-forward com janela deslizante e operacionalmente tratavel.
+
+A Sprint 3, conforme especificada, nao inclui protocolo explicito de validacao out-of-sample. A auditoria classifica esta lacuna como *blocker* para defensibilidade academica. A literatura de Awad et al. (2021) e Krishnamurthy et al. (2018) usa walk-forward como padrao.
+
+**Referencias**: SHAPIRO, A.; DENTCHEVA, D.; RUSZCZYNSKI, A. *Lectures on Stochastic Programming: Modeling and Theory*. 3. ed. Philadelphia: SIAM, 2021; AWAD, A. S. A. et al. A Stochastic Planning Model for Battery Energy Storage Systems Coupled with Utility-Scale Solar Photovoltaics. *Energies*, v. 14, n. 5, p. 1244, 2021.
+
+### A3 -- Sensibilidade do CVaR ao nivel de confianca alpha
+
+Niveis de confianca alpha tipicamente adotados na literatura de operacao de armazenamento ficam entre 0,90 e 0,99, com 0,95 sendo a escolha modal. Escolhas muito altas (alpha = 0,99) tornam o problema numericamente mal condicionado porque poucos cenarios ficam na cauda, com variancia alta nos duais associados. Escolhas muito baixas (alpha = 0,80) aproximam CVaR da media, perdendo poder de discriminacao de risco.
+
+Recomendacao operacional: adotar alpha = 0,95 como ponto central e reportar fronteira eficiente para alpha em {0,90, 0,95, 0,99}, acompanhando pratica canonica e prevenindo critica de escolha arbitraria.
+
+### A4 -- Dependencia conjunta PLD x FC na Sprint 4 (lacuna blocker)
+
+Na Sprint 4, tratar PLD e FC como independentes sobrestima o valor do BESS. No Nordeste brasileiro ha correlacao negativa intradia conhecida entre geracao solar e PLD (sol reduz preco via merit order) e correlacao positiva sazonal (mes seco com PLD alto e mais horas de sol). Modelo ingenuo assume que a bateria pode carregar em PLD baixo justamente nas horas de FC alto, quando na pratica PLD baixo e FC alto ocorrem juntos por razao causal -- nao e oportunidade de arbitragem, e o efeito da fonte sobre o preco.
+
+Solucao canonica: gerar cenarios conjuntos por copula sobre (PLD_h, FC_h) marginal condicional a hora do dia e ao mes. Alternativa mais simples: reamostragem por blocos de dias inteiros, que preserva a dependencia empirica sem modela-la. O projeto ja tem a infraestrutura de bootstrap A da Sprint 2, e estender para cenarios conjuntos e operacionalmente barato. A auditoria classifica como *blocker*.
+
+### A5 -- Geracao de cenarios de FC: minimo defensavel
+
+A especificacao atual da Sprint 3 nao declara explicitamente o metodo. A opcao minima defensavel e bootstrap por blocos de dias inteiros com comprimento selecionado por Politis-White, alinhado a A1. A recomendacao e declarar no notebook: "Cenarios gerados por reamostragem em blocos de L dias do historico observado jul/2023-mar/2026, com L selecionado por Politis e White (2004)". Opcoes mais sofisticadas (ARIMA-GARCH, copulas, GAN) sao legitimas mas nao necessarias para o escopo.

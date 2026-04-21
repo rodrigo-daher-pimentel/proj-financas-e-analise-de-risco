@@ -368,3 +368,51 @@ Artigos que fundamentam as escolhas metodológicas:
 - [Moazeni, Powell & Hajimiragha (2015) — Princeton](https://castle.princeton.edu/wp-content/uploads/2020/11/Moazeni-Mean-conditional-value-at-risk-optimal-energy-storage-operation-IEEE-July-20-2014.pdf)
 - [Moazeni, Powell & Hajimiragha (2015) — IEEE Xplore](https://ieeexplore.ieee.org/document/6876053/)
 - [NREL — Stochastic Price Generation for BESS](https://docs.nrel.gov/docs/fy23osti/82005.pdf)
+
+---
+
+## 8. Notas Metodológicas da Auditoria Acadêmica (2026-04-21)
+
+Esta seção documenta refinamentos e ressalvas levantados por revisão sistemática da literatura 2020-2026. Não altera as formulações das seções 3-5, apenas torna explícitas as condições de validade e os caminhos de fortalecimento.
+
+### 8.1 Relaxação LP sem binárias — condição suficiente formal
+
+A não-simultaneidade de carga e descarga é garantida sem variáveis binárias pelo resultado de Prat, Lusby e Pinson (2025): quando todos os preços são não-negativos e a eficiência round-trip é estritamente menor que 1, a relaxação LP é exata. O PLD brasileiro tem piso regulatório positivo (R$ 57,31/MWh em 2026) e é não-negativo por construção, o que, combinado com eta_rt < 1, satisfaz a condição. A propriedade persiste quando se introduz custo de carga zero para energia curtailada (todos os preços continuam >= 0).
+
+Referência: PRAT, E.; LUSBY, R.; PINSON, P. Sufficient A Priori Conditions for the Linear Relaxation of the Energy Storage Scheduling Problem. arXiv:2508.12999, 2025. Recomendação operacional: em amostra de 20 dias, confirmar empiricamente que LP relaxado e MIP com binárias produzem soluções idênticas (3-5 células).
+
+### 8.2 Escolha do nível de confiança alpha do CVaR
+
+A literatura internacional adota alpha = 0,95 como escolha modal (Moazeni, Powell e Hajimiragha, 2015; Krishnamurthy et al., 2018). Valores muito altos (alpha = 0,99) geram mau condicionamento numérico porque poucos cenários ficam na cauda; muito baixos (alpha = 0,80) aproximam CVaR da média. A recomendação é fixar alpha = 0,95 como padrão da disciplina (Aula 11) e reportar fronteira eficiente para alpha em {0,90; 0,95; 0,99} como prevenção contra crítica de escolha arbitrária.
+
+### 8.3 Abordagem B (Sprint 3) — PLD determinístico defensável com ressalva
+
+A premissa de PLD determinístico é correta no sentido contábil: o PLD publicado D-1 pela CCEE é o próprio preço de liquidação do MCP, sem revisão ex-post (Santos et al., 2020). Para um agente tomador de PLD, trata-se de informação perfeita. O fortalecimento mais barato não é modelar PLD como aleatório, mas aplicar choques multiplicativos ao PLD observado (+- 10%, +- 20% em dias de seca) e reportar como a política ótima se comporta sob miscalibração. Adição de esforço médio (4-6 células) que endereça a crítica mais esperada da banca.
+
+### 8.4 Abordagem C (Sprint 4) — dependência conjunta PLD × FC é lacuna *blocker*
+
+Tratar PLD e FC como independentes na geração de cenários sobrestima sistematicamente o valor do BESS. No Nordeste há correlação negativa intradia conhecida entre geração solar e PLD (merit order) e correlação positiva sazonal (mês seco -> PLD alto + horas de sol). A reamostragem de dias inteiros (já especificada na seção 5) preserva empiricamente a dependência; uma copula gaussiana sobre (PLD_h, FC_h) condicional a (hora, mês) é alternativa mais sofisticada se o EDA identificar não-linearidade material. A recomendação da auditoria é confirmar que o bootstrap adotado de fato preserva a correlação cruzada (verificar nos cenários gerados) e, se não, implementar a copula.
+
+### 8.5 Abordagem C (Sprint 4) — LRCAP 2026 como decisão binária de primeiro estágio
+
+A Sprint 4 atual considera apenas sizing (P_max, E_max) como 1o estágio. A literatura e os parâmetros do LRCAP 2026 (ABSAE, 2025; EIXOS, 2025) sustentam a inclusão de uma decisão binária z in {0,1} "participa do LRCAP" no primeiro estágio. Se z = 1, trava-se receita fixa R_LRCAP ~ R$ 1,25 milhão/MW/ano em troca de restrições operacionais (4 horas de disponibilidade no pico, 10 anos de compromisso, início ago/2028). O segundo estágio de despacho fica condicionado a z. Extensão de esforço alto (15-25 células) com ganho acadêmico significativo: coloca o trabalho no ponto de decisão real do setor.
+
+### 8.6 Horizonte de investimento e valor residual na Abordagem C
+
+O modelo de dois estágios é, por construção, snapshot de um ano representativo. A anualização via FRC é aproximação aceitável de um problema multi-estágio (Shapiro, Dentcheva e Ruszczynski, 2021) desde que o texto explicite (i) que o VSS anual é multiplicado pelo fator de anuidade e (ii) que não há tratamento explícito de degradação endógena ano a ano. Registrar na seção de limitações da Sprint 4.
+
+### 8.7 Eficiência round-trip — referenciar ATB 2024 NREL
+
+Valor nominal 0,90 citado na seção 1 é otimista em relação ao benchmark NREL ATB 2024 (0,85). A recomendação é adotar 0,85 como ponto central nos modelos (Sprints 3 e 4) e rodar sensibilidade com 0,80 e 0,90 como extremos. O texto atual já menciona essa faixa; a auditoria reforça a adoção de 0,85 como default, não como extremo inferior.
+
+Referência: COLE, W.; KARMAKAR, A. *Cost Projections for Utility-Scale Battery Storage: 2024 Update*. NREL Technical Report NREL/TP-6A40-93281, 2024.
+
+### 8.8 Curtailment desagregado por razão sob Lei 15.269/2025
+
+A Lei 15.269/2025 (sancionada em 24 de novembro de 2025) alterou o regime de ressarcimento: cortes por razão de confiabilidade passaram a gerar direito a ressarcimento, enquanto cortes por razão energética permanecem sem ressarcimento. A projeção do ONS é de 96% dos cortes em 2029 por razão energética (preservando a tese de custo zero para carga do BESS), mas os 4% remanescentes geram dupla contagem se tratados como custo zero. A extensão prioritária em `Extensões.md` (curtailment específico de Belmonte via COFF) deve obrigatoriamente desagregar por `cod_razaorestricao`.
+
+Referência: BRASIL. Lei n. 15.269, de 24 de novembro de 2025; ANEEL. REN 1.030/2022.
+
+### 8.9 Tabela-resumo de adições ranqueadas
+
+O ranking completo de 10 adições priorizadas por ganho acadêmico por unidade de esforço está consolidado em `Extensões.md`, com ponteiros para os detalhes distribuídos nos blocos de `Fundamentação/`. As adições de prioridade 1 a 3 (Politis-White, curtailment desagregado, choques de PLD) são as mais recomendadas para incorporação antes da entrega final.

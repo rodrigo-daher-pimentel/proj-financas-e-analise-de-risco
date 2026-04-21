@@ -84,6 +84,55 @@ O gerador solar incorrerá em déficit toda noite (G_t = 0, Q_c > 0) e precisa c
 
 Evidência empírica: Belmonte II pagou R$ 10,1M à CCEE em 2024 como custo (não receita), refletindo a compra de energia para cobrir os déficits noturnos da obrigação de entrega contratada.
 
+### Custo evitado de compra noturna — mecanismo integrado ao ΔR, não pilar autônomo
+
+O benefício do BESS sob contrato flat pode parecer composto por dois elementos distintos: a arbitragem intradiária (carregar barato, descarregar caro) e a substituição das compras noturnas no MCP. A análise algébrica demonstra que são o mesmo mecanismo, capturado pelo mesmo termo na função objetivo do LP.
+
+À noite, G_t = 0 e, pela restrição `p_c(t) ≤ G(t)`, também c_t = 0. Sem BESS, o settlement CCEE é (0 − Q_c) × PLD_noite < 0 — o gerador compra Q_c ao PLD_noturno. Com descarga d_t, o settlement passa a (d_t − Q_c) × PLD_noite; a melhora é exatamente d_t × PLD_noite, que é o termo de descarga noturna em Σ_t (d_t − c_t) × PLD_t. O LP maximiza naturalmente d_t nos horários de PLD alto — que tendem a ser os vespertinos e noturnos pelo efeito duck curve — produzindo a mesma decisão ótima que "evitar a compra noturna" geraria. Não há pilar adicional: arbitragem intradiária e custo evitado noturno são duas leituras econômicas do mesmo resultado de otimização.
+
+O que constitui um pilar genuinamente separado é a **recuperação de curtailment** (`Extensões.md`, extensão prioritária). A distinção é precisa: a energia curtailada não existe em G_t — foi fisicamente restringida da rede e, sem o BESS, é perdida. Capturá-la exige o dataset COFF/ONS e decompõe a carga em duas variáveis com custos de oportunidade distintos:
+
+```
+c_t^solar ≤ G_t                   custo de oportunidade = PLD_t
+                                   (cada MWh carregado deixou de ser vendido no spot)
+
+c_t^curt  ≤ curtailment_mw(t)     custo de oportunidade = 0
+                                   (a energia seria perdida de qualquer forma)
+```
+
+A dinâmica do SoC absorve as duas fontes:
+
+```
+SoC_{t+1} = SoC_t + η_c × (c_t^solar + c_t^curt) − d_t / η_d
+```
+
+A fórmula do delta **não muda** — Q_c e P_contrato continuam se cancelando pela mesma prova algébrica, pois `c_t^curt` não aparece no settlement de t (a energia curtailada nunca foi injetada na rede naquele instante):
+
+```
+ΔR_t = (d_t − c_t^solar) × PLD_t       [idêntico ao caso sem curtailment]
+```
+
+O curtailment aumenta ΔR **indiretamente**: a energia gratuita (`c_t^curt`) abastece o SoC sem custo de oportunidade, permitindo descargas maiores em horários de PLD alto sem sacrificar receita spot nas horas de carga. O modelo atual não tem acesso a `c_t^curt` — por isso o pilar é genuíno e requer desenvolvimento adicional.
+
+### Fronteira analítica — o que o modelo responde
+
+O modelo estima o valor marginal do BESS, não a rentabilidade global do projeto solar. A distinção determina o uso correto dos resultados:
+
+| Pergunta | Modelo atual | Requer P_contrato / Q_c |
+|---|---|---|
+| Quanto vale o BESS? (ΔR anualizado) | Correto | Não |
+| Qual o dimensionamento ótimo do BESS? (Sprint 4) | Correto | Não |
+| Qual o custo da incerteza de FC? (VSS, Sprint 3) | Correto | Não |
+| Qual o NPV/IRR do BESS isolado? (ΔR vs. CAPEX + OPEX_BESS) | Correto | Não |
+| Qual a receita absoluta do complexo solar? | Incorreto — R_base diverge do real | **Sim** |
+| Qual o NPV/IRR do projeto solar completo (usina + BESS)? | Incorreto | **Sim** |
+
+Sob a premissa de 100% spot, R_base = Σ_t G_t × PLD_t diverge da receita real sempre que P_contrato ≠ PLD_t. Com base na receita auditada de R$ 55,3M para Belmonte I (2024) e na participação de 90% da RIMA, o preço implícito do contrato é estimado em ~R$ 197/MWh — superior ao PLD médio Nordeste de ~R$ 120/MWh em 2024. A receita base real é, portanto, materialmente maior do que o modelo spot sugere. O delta ΔR_BESS permanece correto e invariante; como proporção da receita total do projeto, porém, o valor da bateria é menor do que a comparação com o R_base spot indica.
+
+**Cálculo do preço implícito**: R$ 55,3M ÷ (90% × 155 MW × FC_2024 × 8.760h). Assumindo FC_2024 ≈ 23% (típico para solar Nordeste), obtém-se ~281.000 MWh entregues à RIMA e preço implícito ≈ R$ 197/MWh. Este valor é consistente com PPAs de solar no Nordeste firmados no período 2022–2024 (faixa observada: R$ 150–233/MWh no mercado livre).
+
+Para fins acadêmicos, o escopo declarado do modelo é a estimativa do valor marginal da bateria. A análise de rentabilidade global do projeto solar exigiria os termos contratuais completos (P_contrato, Q_c e perfil de liquidação CCEE) como dados exógenos, não disponíveis publicamente nas DFs auditadas.
+
 ### Degradação — componente ausente no modelo
 
 A literatura acadêmica aponta a degradação como o principal componente omitido em modelos de despacho BESS:
@@ -196,3 +245,70 @@ Para o projeto acadêmico, a receita de arbitragem isolada é uma métrica váli
 | Garantia física | Não modelada | Estimada 31–43 MWm (20–28% de 155 MW) | BESS não altera GF |
 
 Cada divergência deve ser tratada como (a) custo omitido declarado ou (b) benefício não capturado, conforme a coluna "Tratamento".
+
+---
+
+## 6. Achados da Auditoria Acadêmica (2026-04-21)
+
+Complementos derivados de revisão sistemática da literatura 2020-2026. Nenhum achado invalida as premissas centrais; todos apontam refinamentos documentáveis.
+
+### 6.1 Eficiência round-trip: 0,85 como ponto central, não como extremo
+
+O NREL ATB 2024 (COLE; KARMAKAR, 2024) adota 0,85 como valor de referência para BESS Li-ion utility-scale 4h, baseado em revisão de 16 fontes publicadas em 2022-2023. O valor nominal 0,90 da tabela da seção 1 é otimista em relação a esse benchmark. Recomendação: adotar **0,85 como ponto central** nos modelos das Sprints 3 e 4, mantendo {0,80, 0,85, 0,90} como faixa de sensibilidade. Essa escolha alinha o trabalho ao benchmark internacional mais citado e remove crítica fácil sobre parametrização otimista.
+
+### 6.2 Degradação ET: erro documentado de 5-15%, aceitável com ressalva
+
+O modelo Energy-Throughput (c_deg linear em R$/MWh de throughput) é o mais comum em LP de arbitragem mas subestima o custo em relação a modelos de contagem rainflow (XU et al., 2018; MDPI Energies, 2026). Para perfis de ciclos rasos repetitivos (caso típico de UFV solar), o erro fica na parte inferior da faixa (5-10%). A abordagem do projeto está razoavelmente calibrada; a auditoria recomenda apenas:
+- Declarar a limitação explicitamente na seção de limitações.
+- Para a Sprint 4, testar sensibilidade a c_deg em +- 20% como proxy do erro residual.
+
+Não é necessário substituir por rainflow.
+
+### 6.3 Invariância do Delta R: condições explícitas para o contrato flat
+
+A prova algébrica da seção 2 ("Invariância da fórmula de delta do BESS") sustenta a premissa estritamente sob três condições:
+- (a) PPA é flat (mesmo preço em todas as horas);
+- (b) gerador não incorre em penalidade por desvio além da liquidação ao PLD;
+- (c) não há limites regulatórios sobre o volume liquidado.
+
+Casos em que falham:
+- Cláusulas de sazonalização ou volume mínimo quebram (a).
+- Contratos no ACR com ressarcimentos por indisponibilidade externa até o limite da garantia física quebram (b).
+- Para gerador puramente merchant no ACL com PPA flat bilateral, a premissa é estritamente correta; para portfolios com cláusulas complexas, quebra por 2-5% tipicamente.
+
+Recomendação: preservar a prova algébrica como está (permanece correta) e adicionar nota de rodapé explicitando as condições (a)-(c). O regime de Belmonte (autoprodução RIMA, Belmonte I ~97% contratual) aproxima-se do caso flat mas mereceria análise específica em extensão futura.
+
+### 6.4 PLD determinístico na Sprint 3: premissa defensável, reforçar com choque estocástico
+
+A premissa de PLD conhecido D-1 é correta no sentido contábil (o PLD publicado é o próprio preço de liquidação do MCP, sem revisão ex-post, conforme SANTOS et al., 2020). O fortalecimento de menor esforço e maior retorno metodológico é aplicar choques multiplicativos sobre o PLD observado (+- 10%, +- 20% em dias de seca, +30% em horas de pico) e reportar robustez da política ótima. Isso endereça a crítica mais esperada de banca sem exigir modelagem estocástica completa do PLD.
+
+### 6.5 Curtailment desagregado por razão — obrigatório pós-Lei 15.269/2025
+
+A premissa de custo marginal zero para carga do BESS a partir de energia curtailada vale integralmente apenas para cortes por razão energética. Cortes por razão de confiabilidade, agora com direito a ressarcimento sob Lei 15.269/2025, geram dupla contagem se tratados como custo zero. O campo `cod_razaorestricao` no dataset COFF do ONS permite a classificação. A extensão prioritária registrada em `Extensões.md` deve obrigatoriamente desagregar; tratar tudo como custo zero superestima modestamente (cerca de 4% até 2029) o valor do BESS via curtailment recovery.
+
+### 6.6 Horizonte de investimento: anualização via FRC como aproximação declarada
+
+A Sprint 4 trata o problema de 15-20 anos como modelo dois estágios com segundo estágio de um ano representativo, anualizado via FRC. Esta é aproximação aceitável (SHAPIRO; DENTCHEVA; RUSZCZYNSKI, 2021) desde que declarada explicitamente na seção de limitações. Ponto a reforçar no texto final: (i) o VSS anual é multiplicado pelo fator de anuidade; (ii) não há tratamento explícito de degradação endógena ano a ano; (iii) para análise multi-estágio completa seriam necessárias técnicas SDDP fora do escopo acadêmico.
+
+### 6.7 Watch-list de riscos para o texto final do projeto
+
+| Risco | Severidade | Detecção | Mitigação mínima |
+|---|---|---|---|
+| Gap COFF (sem dados abr/2024-) | Média | Diferença de médias entre os 9 meses iniciais e 24 meses com COFF | Reportar caso principal sobre os 24 meses com COFF completo |
+| Regime shift out/2025 (CCEE atualizou FCFs) | Alta | Chow/CUSUM no PLD por submercado | Segmentar análise por regime pré/pós |
+| Overfitting a 980 dias | Média | Walk-forward out-of-sample | Reportar desempenho em janela de teste separada |
+| Regime shift Lei 15.269/2025 | Alta | Comparação "merchant puro" vs. "merchant + LRCAP" | Dois cenários regulatórios na Sprint 4 |
+| Degeneração LP na fronteira CVaR | Baixa | Condicionamento da base ótima | alpha = 0,95 como padrão, sensibilidade em {0,90; 0,95; 0,99} |
+| Explosão combinatória Sprint 4 | Média | Tempo de execução, número de LPs | Scenario reduction (Dupacova-Roemisch); benchmark com 20 cenários |
+| VSS sensível a design de cenários | Média | VSS para S em {5, 20, 50} | Reportar faixa, não valor pontual |
+
+### 6.8 Referências-chave da auditoria
+
+- COLE, W.; KARMAKAR, A. *Cost Projections for Utility-Scale Battery Storage: 2024 Update*. NREL/TP-6A40-93281, 2024.
+- SANTOS, T. N. et al. Hourly pricing and day-ahead dispatch setting in Brazil: the DESSEM model. *EPSR*, 189, 2020.
+- SHAPIRO, A.; DENTCHEVA, D.; RUSZCZYNSKI, A. *Lectures on Stochastic Programming*. 3. ed. SIAM, 2021.
+- XU, B. et al. Factoring the Cycle Aging Cost of Batteries. *IEEE TPWRS*, 2018.
+- BRASIL. Lei n. 15.269/2025; ANEEL. REN 1.030/2022.
+- WU, Y.; XU, B.; ANDERSON, J. Energy Storage Arbitrage Under Price Uncertainty. arXiv:2501.08472, 2025.
+
+Lista completa em `Extensões.md` (seção "Referências bibliográficas da auditoria").

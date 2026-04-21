@@ -369,3 +369,35 @@ Data da pesquisa: 2026-04-06
 2. Qual o impacto da temperatura do Nordeste na degradacao acelerada de baterias LFP e no consumo de HVAC?
 3. Qual o resultado efetivo do leilao LRCAP-Armazenamento 2026 (preco de contratacao, volume)?
 4. A receita liquida de arbitragem (R$5,04M bruto - OPEX de R$5-8M) e efetivamente negativa?
+
+---
+
+## Achados da Auditoria Academica (2026-04-21)
+
+Complementos derivados de revisao sistematica da literatura 2020-2026.
+
+### A1 -- WACC de referencia IEA 2024 para solar no Brasil: 10,75%
+
+Referencia adicional para calibracao do WACC: IEA Cost of Capital Observatory (2024) reporta WACC de 10,75% para solar PV no Brasil. Essa fonte complementa o intervalo ja estabelecido (8-12% real) e pode ser citada como benchmark internacional independente do WACC regulatorio ANEEL.
+
+**Referencia**: IEA. Cost of Capital Observatory -- Brazil solar WACC 10,75%. International Energy Agency, 2024.
+
+### A2 -- LRCAP 2026 como mecanismo-chave para viabilidade
+
+A conclusao da Q7 de que "arbitragem pura nao viabiliza" e confirmada pela literatura internacional auditada. A auditoria reforca que a via mais defensavel para fechar o business case academicamente e a incorporacao do LRCAP 2026 como decisao de primeiro estagio na Sprint 4. Receita estimada pela ABSAE (2025) em R$ 1,25 milhao/MW/ano, comparada ao teto de termeletricas de R$ 2,9 milhao/MW/ano. Para 50 MW: R$ 62,5 milhoes/ano, valor que muda qualitativamente a viabilidade.
+
+A formulacao sugerida: variavel binaria z in {0,1} no primeiro estagio; se z=1, travar receita fixa R_LRCAP em troca de restricoes operacionais de 4 horas de disponibilidade no pico e compromisso de 10 anos com inicio em agosto de 2028. O segundo estagio (dispatch) fica condicionado a z.
+
+**Referencias**: ABSAE. 2025; EIXOS. Potencia comprada, tecnologia importada. 2025; ANEEL. Leiloes de Reserva de Capacidade de 2026. 2026.
+
+### A3 -- Horizonte de investimento e valor residual na Sprint 4
+
+Bateria LFP tem vida util de 15 anos (NREL, 2024); o modelo de dois estagios da Sprint 4 deveria, em rigor, ser multi-estagio ou ter valor residual corretamente precificado. A pratica comum na literatura e anualizar o capex via fator de recuperacao de capital e aplicar o segundo estagio sobre um ano representativo (aproximacao aceitavel desde que o VSS anual seja multiplicado pelo fator de anuidade). Esta convencao deve estar explicita no texto.
+
+Esforco: baixo (texto no HANDOFF + 1-2 celulas de explicacao). Prioridade 9 da auditoria. Objetivo: eliminar a possibilidade de a banca questionar tratamento de horizonte de 15 anos em modelo "snapshot" de um ano.
+
+**Referencia**: SHAPIRO, A.; DENTCHEVA, D.; RUSZCZYNSKI, A. *Lectures on Stochastic Programming*. SIAM, 2021 (capitulos sobre modelos multi-estagio).
+
+### A4 -- VSS sensivel ao design da arvore de cenarios
+
+A literatura reporta que o VSS pode variar entre 2% e 15% conforme o numero de cenarios, o metodo de geracao e a inclusao ou nao de cauda. Recomendacao: reportar VSS para diferentes numeros de cenarios (5, 20, 50), sensibilidade ao metodo de geracao, e triangular com multiplos designs -- reportar *faixa*, nao valor pontual. Interpretacoes como "ha 5% de chance do BESS perder valor" devem ser refraseadas em termos estritos de incerteza de amostragem, nao de predicao futura.
