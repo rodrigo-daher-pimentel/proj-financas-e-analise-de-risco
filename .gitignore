@@ -18,4 +18,5 @@ __pycache__/
 .graphify/
 graphify-out/
 .graphify_*.json
+.graphify_*.txt
 .graphify_python
