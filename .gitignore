@@ -10,6 +10,20 @@ Sprints/1/ETL/Fator de Capacidade/data/
 .jupyter_ystore.db
 .virtual_documents/
 
+# Artefatos de conversão de Jupyter
+# Apenas o .ipynb é fonte de verdade. .md e pastas de imagens vivendo
+# ao lado de notebooks são regeneráveis via /converting-jupyters e não
+# devem ser comitados. Docs autorais são re-incluídos abaixo.
+Sprints/**/*.md
+Sprints/**/images/
+Sprints/**/files/
+Sprints/**/*_files/
+
+# Re-incluir docs autorais (não derivam de notebook)
+!Sprints/**/HANDOFF.md
+!Sprints/**/README.md
+!Sprints/2/Bootstrap.md
+
 # Python
 __pycache__/
 *.pyc
