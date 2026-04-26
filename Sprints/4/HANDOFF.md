@@ -1,134 +1,211 @@
-# HANDOFF -- Sprint 4: Otimizacao Estocastica Dois Estagios (Dimensionamento + PLD e FC incertos)
+# HANDOFF — Sprint 4: Otimização Estocástica Dois Estágios (Dimensionamento + PLD e FC incertos)
+
+---
 
 ## O que a Sprint 3 entregou
 
-A Sprint 3 resolveu o problema de despacho otimo de um BESS de 50 MW / 200 MWh sob **incerteza operacional**: PLD conhecido (D-1), FC como unica variavel estocastica. Produziu o valor do BESS sob incerteza de geracao solar, VSS (custo de nao prever o FC), e a fronteira eficiente E[R] vs. CVaR.
+A Sprint 3 resolveu o problema de despacho ótimo de um BESS de 50 MW / 200 MWh sob **incerteza operacional**: PLD conhecido (D-1), FC como única variável estocástica, bateria de tamanho fixo. Resultados principais:
 
-A Sprint 3 **nao** responde qual o tamanho otimo da bateria, porque P_max e E_max sao parametros fixos. A Sprint 4 resolve essa questao.
+| Métrica | Valor |
+|---|---|
+| Receita anual SP (λ=0) | R$ 114,53 M/ano |
+| Delta BESS — Sprint 3 SP (base consistente com Sprint 2) | R$ 5,53 M/ano |
+| Delta BESS — Sprint 2 upper bound (IC 95%) | R$ 5,04 M (R$ 4,60–5,46 M) |
+| Custo da incerteza do FC | < R$ 0,5 M/ano (< 10% do delta total) |
+| VSS médio diário | +R$ 402/dia (+R$ 147 mil/ano; 0,13% da receita) |
+| Fronteira eficiente | λ=0,10 ótimo: +27,7% CVaR₉₅ a custo zero de E[R] |
+| Delta BESS — regime contratual RIMA (80 MWm) | R$ 4,12 M/ano (82% do upper bound Sprint 2) |
+
+**Leitura central**: a estrutura de informação brasileira (PLD divulgado D-1) preserva quase integralmente o valor teórico máximo da bateria — o custo de não prever o FC é inferior a R$ 0,5 M/ano. O VSS é positivo e concentrado em agosto–setembro, onde a dispersão de FC é alta.
+
+A Sprint 3 **não** responde qual o tamanho ótimo da bateria, pois P_max e E_max são parâmetros fixos. A Sprint 4 resolve essa questão.
+
+---
+
+## Adições retroativas à Sprint 3
+
+Dois itens da auditoria acadêmica devem ser adicionados ao **notebook da Sprint 3** antes de iniciar a Sprint 4. Ambos têm esforço baixo e fortalecem a defensabilidade do modelo estocástico que a Sprint 4 herda.
+
+### R3.1 — Sensibilidade do CVaR em α ∈ {0,90; 0,95; 0,99} (auditoria #10)
+
+A Sprint 3 fixou α = 0,95. A fronteira eficiente deve ser recalculada para α ∈ {0,90; 0,95; 0,99} para demonstrar que a escolha de α = 0,95 não é arbitrária. **Esforço**: 3–5 células adicionais ao final da seção 6 (Fronteira eficiente). Referência: Rockafellar & Uryasev (2000).
+
+### R3.2 — Validação out-of-sample walk-forward (auditoria #4, *blocker*)
+
+A SAA da Sprint 3 foi calibrada sobre os 980 dias inteiros sem nenhum teste fora da amostra. Para ser academicamente defensável, o modelo precisa demonstrar que os cenários gerados em uma janela de treinamento antecipam bem os resultados fora dela.
+
+**Protocolo**: para cada mês de teste m (m = 2 a 33), treinar o gerador de cenários com os dias anteriores a m, resolver o LP extenso com os cenários gerados, calcular a receita realizada com o FC observado no mês m e comparar com a receita SP. Reportar o erro de previsão médio e o intervalo de confiança ao longo dos meses.
+
+**Esforço**: 10–15 células. Incluir como seção nova após a seção 7 (Comparação com Sprint 2). Referência: Shapiro, Dentcheva & Ruszczynski (2021).
 
 ---
 
 ## Objetivo da Sprint 4
 
-Construir o modelo estocastico **genuino de dois estagios** (Definicao 2, Aula 5):
+Construir o modelo estocástico **genuíno de dois estágios** (Definição 2, Aula 5):
 
-1. **Primeiro estagio (here-and-now)**: dimensionamento do BESS — (P_max, E_max) como decisao de investimento, tomada antes de observar qualquer incerteza
-2. **Segundo estagio (recurso)**: despacho horario otimo, adaptado a cada cenario apos observar PLD e FC
-3. **Incerteza conjunta**: PLD + FC — no horizonte de investimento (anos), ambas sao genuinamente desconhecidas
-4. **CVaR na funcao objetivo**: controle de risco sobre os cenarios
+1. **Primeiro estágio (here-and-now)**: dimensionamento do BESS — (P_max, E_max) como decisão de investimento, tomada antes de observar qualquer realização da incerteza
+2. **Segundo estágio (recurso)**: despacho horário ótimo, adaptado a cada cenário após observar PLD e FC
+3. **Incerteza conjunta**: PLD + FC — no horizonte de investimento (anos), ambas são genuinamente desconhecidas
+4. **Curtailment como segundo canal de carga**: c_t^curt ≤ curtailment_mw(t) a custo de oportunidade zero
+5. **CVaR na função objetivo**: controle de risco sobre os cenários
 
 ---
 
-## Mudanca de horizonte: por que o PLD volta a ser incerto
+## Mudança de horizonte: por que o PLD volta a ser incerto
 
 | Aspecto | Sprint 3 (operacional) | Sprint 4 (investimento) |
 |---|---|---|
-| Horizonte | 1 dia (despacho D-1) | 15-20 anos (vida util do BESS) |
-| PLD | Conhecido (divulgado D-1) | Incerto (nao se sabe os precos futuros) |
-| FC | Incerto (meteorologia) | Incerto (meteorologia + degradacao de paineis) |
-| Decisao principal | Despacho hora a hora | Tamanho da bateria (P_max, E_max) |
-| Justificativa economica | Valor operacional dado o BESS | Investimento otimo sob incerteza |
+| Horizonte | 1 dia (despacho D-1) | 15–20 anos (vida útil do BESS) |
+| PLD | Conhecido (divulgado D-1) | Incerto (perfis futuros desconhecidos) |
+| FC | Incerto (meteorologia) | Incerto (meteorologia + degradação de painéis) |
+| Curtailment | Ausente no modelo Sprint 3 | Segundo canal de carga (custo zero) |
+| Decisão principal | Despacho hora a hora | Tamanho da bateria (P_max, E_max) |
+| Justificativa econômica | Valor operacional dado o BESS | Investimento ótimo sob incerteza |
 
-No horizonte de investimento, quem decide construir um BESS em 2026 nao sabe os perfis de PLD que enfrentara em 2027-2042. A reamostragem conjunta de dias inteiros (PLD + FC) e justificada: preserva a correlacao cruzada entre preco e geracao.
+No horizonte de investimento, quem decide construir um BESS em 2026 não sabe os perfis de PLD que enfrentará em 2027–2042. A reamostragem conjunta de dias inteiros (PLD + FC + curtailment) é justificada: preserva a correlação cruzada entre preço, geração e energia recuperável.
 
 ---
 
-## Formulacao teorica
+## Formulação teórica
 
-### Problema dois estagios com recurso (Definicao 2, Aula 5)
+### Problema dois estágios com recurso (Definição 2, Aula 5)
 
 ```
-max  -c_inv(x) + V(Q(x, xi))
+max  −c_inv(x) + V(Q(x, xi))
 s.a.  x in X
 ```
 
 onde:
-- **x = (P_max, E_max)**: decisao de primeiro estagio — dimensionamento do BESS
+- **x = (P_max, E_max)**: decisão de primeiro estágio — dimensionamento do BESS
 - **c_inv(x) = (a * P_max + b * E_max) * FRC(r, vida_util)**: custo de investimento anualizado
-  - `a`: custo por MW de potencia (R$/MW)
+  - `a`: custo por MW de potência (R$/MW)
   - `b`: custo por MWh de capacidade (R$/MWh)
-  - `FRC(r, n) = r*(1+r)^n / ((1+r)^n - 1)`: fator de recuperacao de capital
-- **xi = (PLD_t, FC_t) para t=0,...,23**: incerteza conjunta horaria (24 pares por cenario)
-- **Q(x, xi)**: valor otimo do despacho no segundo estagio
-- **X**: dominio de x — ex: P_max em [0, 100] MW, E_max em [0, 400] MWh, E_max/P_max >= 2h
+  - `FRC(r, n) = r*(1+r)^n / ((1+r)^n − 1)`: fator de recuperação de capital
+- **xi = (PLD_t, FC_t, curtailment_t) para t=0,...,23**: incerteza conjunta horária (trio de vetores por cenário)
+- **Q(x, xi)**: valor ótimo do despacho no segundo estágio
+- **X**: domínio de x — P_max in [0, 100] MW, E_max in [0, 400] MWh, E_max / P_max >= 2h
 
-### Segundo estagio — despacho horario por cenario
+### Segundo estágio — despacho horário com curtailment
 
-Para cada cenario s e dado (P_max, E_max):
+Para cada cenário s e dado (P_max, E_max):
 
 ```
-Q(x, xi^s) = max  Sum_t PLD_t^s * [G_t^s - p_c_t^s + p_d_t^s] - c_deg * [p_c_t^s + p_d_t^s]
+Q(x, xi^s) = max  Sum_t PLD_t^s * [G_t^s − p_c_solar_t^s + p_d_t^s] − c_deg * [p_c_solar_t^s + p_c_curt_t^s + p_d_t^s]
 
-s.a.  SoC_{t+1}^s = SoC_t^s + eta_c * p_c_t^s - p_d_t^s / eta_d
+s.a.  SoC_{t+1}^s = SoC_t^s + eta_c * (p_c_solar_t^s + p_c_curt_t^s) − p_d_t^s / eta_d
       SoC_min(E_max) <= SoC_t^s <= E_max
-      0 <= p_c_t^s <= P_max
+      0 <= p_c_solar_t^s <= G_t^s
+      0 <= p_c_curt_t^s  <= curtailment_mw_t^s    (apenas razão energética ou de acesso)
       0 <= p_d_t^s <= P_max
-      p_c_t^s <= G_t^s
-      G_t^s - p_c_t^s + p_d_t^s >= 0
-      SoC_0^s = SoC_init(E_max),  ciclagem diaria
+      p_c_solar_t^s + p_c_curt_t^s <= P_max
+      G_t^s − p_c_solar_t^s + p_d_t^s >= 0
+      SoC_0^s = SoC_init(E_max),  ciclagem diária
 ```
 
-Note que `PLD_t^s` e `G_t^s` **sao ambos indexados por cenario** — diferenca central em relacao a Sprint 3.
-
-Note tambem que `SoC_min(E_max) = 0.10 * E_max` e `SoC_init(E_max) = 0.50 * E_max` dependem da decisao de primeiro estagio.
+**Notas críticas**:
+- `PLD_t^s` e `G_t^s` e `curtailment_mw_t^s` são todos indexados por cenário — diferença central em relação à Sprint 3.
+- A função objetivo contém apenas `p_c_solar_t^s` no termo de receita — `p_c_curt_t^s` não aparece porque energia curtailada não foi injetada na rede no instante t (custo de oportunidade zero). O delta permanece invariante à estrutura contratual.
+- `SoC_min(E_max) = 0,10 * E_max` e `SoC_init(E_max) = 0,50 * E_max` dependem da decisão de primeiro estágio.
+- A condição de Prat, Lusby e Pinson (2025) garante que a relaxação LP é exata mesmo com `p_c_curt_t^s` (custo zero não viola a condição PLD >= 0).
 
 ### Funcional V com CVaR
 
 ```
-V = (1 - lambda) * (1/S) * Sum_s R^s  +  lambda * [ z - (1/(S*(1-alpha))) * Sum_s u^s ]
+V = (1 − lambda) * (1/S) * Sum_s R^s  +  lambda * [ z − (1/(S*(1−alpha))) * Sum_s u^s ]
 
-s.a.  u^s >= z - R^s    para todo s
+s.a.  u^s >= z − R^s    para todo s
       u^s >= 0           para todo s
 ```
 
-### Funcao objetivo completa
+### Função objetivo completa
 
 ```
-max  -c_inv(P_max, E_max) + (1 - lambda) * (1/S) * Sum_s R^s + lambda * [ z - (1/(S*(1-alpha))) * Sum_s u^s ]
+max  −c_inv(P_max, E_max) + (1 − lambda) * (1/S) * Sum_s R^s + lambda * [ z − (1/(S*(1−alpha))) * Sum_s u^s ]
 
-s.a.  restricoes de CVaR
-      restricoes fisicas da bateria (por cenario s)
-      restricoes de dominio de x (P_max, E_max)
+s.a.  restrições de CVaR
+      restrições físicas da bateria com curtailment (por cenário s)
+      restrições de domínio de x (P_max, E_max)
 ```
 
 ---
 
-## Implementacao
+## Enriquecimento do Consolidado com curtailment (pré-trabalho, auditoria #2 — *blocker*)
 
-### Abordagem recomendada: grid parametrico
+Antes de gerar cenários para a Sprint 4, o Consolidado precisa ser atualizado com o vetor horário de curtailment recuperável. Esse passo é **condição necessária** da formulação: sem `curtailment_mw`, a segunda variável de carga `p_c_curt` não tem suporte.
 
-Para cada ponto (P_max, E_max) do grid, resolver o LP extenso SAA+CVaR com parametros fixos e coletar a funcao objetivo. Isso reutiliza diretamente o codigo da Sprint 3, adicionando apenas o loop externo sobre o grid e o custo de investimento.
+### ETL COFF
 
-Grid sugerido (referencia: sweep Sprint 2 secao 19):
-- P_max em {25, 50, 75} MW
-- E_max em {50, 100, 150, 200, 250, 300} MWh
-- Total: 18 pontos x 1 LP extenso cada = 18 resolucoes
+O dataset `restricao_coff_fotovoltaica` (ONS Dados Abertos) está parcialmente coletado em `Sprints/1/ETL/Curtailment/`. As instruções completas estão em `Sprints/1/ETL/Curtailment/HANDOFF.md`.
 
-Conceitualmente, cada ponto do grid equivale a uma decisao de primeiro estagio diferente. O grid discretiza o espaco de decisao.
+**Filtros obrigatórios**:
+- `id_ons == "CJU_PEBELM"` — apenas Conjunto Belmonte
+- `cod_razaorestricao in {"RESTRICAO_ACESSO", "RAZAO_ENERGETICA"}` — razões recuperáveis pelo BESS. Razões de indisponibilidade não geram energia armazenável.
+  - Fundamento: Lei nº 15.269/2025 — cortes por razão de confiabilidade passaram a gerar direito a ressarcimento; apenas razões energéticas e de acesso são custo zero para o BESS. A desagregação por `cod_razaorestricao` é obrigatória pela auditoria.
 
-**Nota**: dentro de cada LP do grid, P_max e E_max sao parametros. O "primeiro estagio" e o loop externo. A extensao para variaveis continuas no LP (eliminando o grid) esta registrada em `Extensoes.md`.
+**Cálculo**:
+```python
+curtailment_mw = max(0, val_geracaoreferencia - val_geracao)
+```
+Filtrado para as razões recuperáveis.
 
-### Abordagem alternativa: variaveis continuas no LP
+**Gap temporal**: COFF disponível a partir de abril/2024. Horas antes de abril/2024 recebem `curtailment_mw = 0` (conservador). O Consolidado cobre julho/2023–março/2026 (33 meses); os 9 meses de gap não comprometem a análise — apenas subestimam levemente o valor do canal de curtailment.
 
-Tratar (P_max, E_max) como variaveis continuas de decisao dentro de um unico LP. Requer que as restricoes de segundo estagio referenciem P_max e E_max como variaveis (nao parametros), o que torna algumas restricoes bilineares (ex: SoC_min = 0.10 * E_max). Para manter linearidade, fixar SoC_min/E_max como proporcao e usar a linearidade da funcao de custo.
+**Semigranularidade**: o COFF é semi-horário (30 min). Agregar para granularidade horária somando os dois intervalos do mesmo par (ex: 00:00–00:30 + 00:30–01:00 → 01:00) antes do merge.
+
+**Arquivo de saída**: `Sprints/1/ETL/Consolidado.parquet` atualizado, com coluna `curtailment_mw` adicionada. Não sobrescrever sem salvar backup.
+
+### Análise descritiva do curtailment
+
+Após a integração, produzir análise descritiva:
+- Curtailment total recuperável por mês (MWh)
+- Distribuição horária do curtailment (quais horas do dia concentram os cortes)
+- Razão curtailment / geração por mês (% de energia solar potencialmente recuperável)
+- Comparação com as magnitudes de referência: ~13% médio em 2024, pico 37,9% em agosto
 
 ---
 
-## Geracao de cenarios
+## Geração de cenários com dependência conjunta
 
-**Metodo**: reamostragem de dias inteiros (PLD + FC conjuntos) com estratificacao mensal.
+### Método: reamostragem de dias inteiros com trio completo
 
-Cada dia historico (bloco de 24 pares PLD_t, FC_t) e tratado como unidade indivisivel. Preserva:
-- Autocorrelacao intradiaria do PLD
-- Correlacao cruzada PLD x FC
-- Perfil solar horario
+Cada dia histórico (bloco de 24 triplas `(PLD_t, FC_t, curtailment_mw_t)`) é tratado como unidade indivisível. A reamostragem de dias inteiros preserva:
+- Autocorrelação intradiária do PLD
+- Correlação cruzada PLD × FC (negativa intradiária, positiva sazonal)
+- Perfil solar horário do FC
+- Coocorrência de curtailment com FC alto e PLD baixo (causalidade merit order)
 
-O Bootstrap B da Sprint 2 demonstrou que violar a estrutura temporal infla o valor em 4,6x.
+O Bootstrap B da Sprint 2 demonstrou que violar a estrutura temporal infla o valor em 4,6×.
 
-Para gerar S cenarios:
-1. Para cada mes m, sortear com reposicao N_m dias do pool historico daquele mes
-2. N_m proporcional ao numero de dias historicos no mes
-3. Cada cenario s = um dia completo (24 pares PLD_t, FC_t)
+Para gerar S cenários:
+1. Para cada mês m, sortear com reposição N_m dias do pool histórico daquele mês (pool disponível: apenas dias com curtailment não-nulo após abril/2024, ou todos os dias com curtailment_mw = 0 antes disso)
+2. N_m proporcional ao número de dias históricos no mês
+3. Cada cenário s = um dia completo (24 triplas PLD_t, FC_t, curtailment_mw_t)
+
+### Validação obrigatória da dependência conjunta (auditoria #5 — *blocker*)
+
+Antes de resolver o grid, confirmar que o bootstrap preserva a estrutura de correlação. Calcular, para os cenários gerados:
+- Correlação de Pearson e Spearman entre PLD_h e FC_h (por hora do dia e por mês)
+- Comparar com a correlação empírica do Consolidado histórico
+
+**Critério**: divergência < 0,1 em magnitude média. Se a divergência exceder esse limiar, implementar cópula gaussiana bivariada sobre (PLD_h, FC_h) condicional a (hora, mês) antes de avançar para o grid.
+
+Referências: Awad et al. (2021); Shapiro, Dentcheva & Ruszczynski (2021).
+
+---
+
+## Implementação: grid paramétrico
+
+Para cada ponto (P_max, E_max) do grid, resolver o LP extenso SAA+CVaR com parâmetros fixos e coletar a função objetivo. Isso reutiliza diretamente o código da Sprint 3, adicionando o loop externo sobre o grid, a segunda variável de carga `p_c_curt`, e o custo de investimento.
+
+**Grid sugerido**:
+- P_max ∈ {25, 50, 75} MW
+- E_max ∈ {50, 100, 150, 200, 250, 300} MWh
+- Total: 18 pontos × 1 LP extenso cada = 18 resoluções
+
+Cada ponto do grid representa uma decisão de primeiro estágio diferente. Dentro de cada LP, P_max e E_max são parâmetros — o "primeiro estágio" é o loop externo que discretiza o espaço de decisão.
+
+**Nota sobre performance**: o LP extenso Sprint 3 resolveu 979 dias × S=200 em ~25 minutos. O grid de 18 pontos com um único LP por ponto (sem varredura diária) deve ser resolvível em minutos; estimar tempo antes de lançar o sweep completo.
 
 ---
 
@@ -136,229 +213,188 @@ Para gerar S cenarios:
 
 Ver `Premissas do Modelo.md` para detalhes. Resumo:
 
-| Parametro | Valor base | Faixa |
+| Parâmetro | Valor base | Faixa |
 |---|---|---|
-| CAPEX total (50 MW / 200 MWh) | R$ 165M | R$ 150-180M (com REIDI) |
-| OPEX anual | R$ 6,5M | R$ 5,1-7,8M |
-| WACC real | 10% | 8-12% |
-| Vida util | 16 anos | 11-20 anos |
+| CAPEX total (50 MW / 200 MWh) | R$ 165 M | R$ 150–180 M (com REIDI) |
+| OPEX anual | R$ 6,5 M | R$ 5,1–7,8 M |
+| WACC real | 10% | 8–12% |
+| Vida útil | 16 anos | 11–20 anos |
 
-Para o grid parametrico, o custo de investimento anualizado por ponto (P_max, E_max) e:
+O custo de investimento anualizado por ponto (P_max, E_max):
 ```
 c_inv(P_max, E_max) = CAPEX(P_max, E_max) * FRC(WACC, vida_util) + OPEX(P_max, E_max)
 ```
 
-O CAPEX escala linearmente com P_max e E_max (simplificacao; na pratica ha economias de escala).
+O CAPEX escala linearmente com P_max e E_max (simplificação; na prática há economias de escala). Declarar essa simplificação nas limitações.
+
+### Horizonte e valor residual (auditoria #9)
+
+O modelo é snapshot de um ano representativo. A anualização via FRC é aproximação aceitável de um problema multi-estágio, desde que o texto explicite:
+1. O VSS anual é multiplicado pelo fator de anuidade para obter o VPL.
+2. Degradação tratada como custo linear por throughput (`c_deg`), não endógena ano a ano.
+3. Tratamento multi-estágio completo (SDDP) está fora do escopo do projeto.
+
+Registrar na seção de limitações do notebook.
 
 ---
 
-## Analises obrigatorias
+## Análises obrigatórias
 
-### 1. Convergencia SAA
+### 1. Convergência SAA
 
-Resolver o modelo para S em {50, 100, 200, 500, 980} e plotar funcao objetivo vs. S, para o ponto base (50 MW / 200 MWh).
+Resolver o modelo para S ∈ {50, 100, 200, 500} e plotar função objetivo vs. S, para o ponto base (50 MW / 200 MWh). A Sprint 3 identificou S=200 como suficiente para o CVaR₉₅ — verificar se a conclusão se mantém com o canal de curtailment ativo.
 
 ### 2. VSS (investimento)
 
 ```
-VSS = z_SP - z_EV
+VSS = z_SP − z_EV
 ```
-Aqui o cenario medio usa E[PLD_t] e E[FC_t] por hora — ambas as medias. O VSS mede o custo de ignorar a incerteza conjunta no horizonte de investimento.
 
-### 3. Superficie de valor
+O cenário médio usa E[PLD_t] e E[FC_t] e E[curtailment_mw_t] por hora. O VSS mede o custo de ignorar a incerteza conjunta no horizonte de investimento — interpretação diferente do VSS da Sprint 3 (que media apenas o custo da incerteza de FC no despacho operacional).
+
+### 3. Superfície de valor
 
 Para cada ponto (P_max, E_max) do grid:
-- Receita operacional estocastica (sem custo de investimento)
-- Receita liquida (receita operacional - c_inv)
-- Heatmap e curvas de nivel
+- Receita operacional estocástica bruta (sem custo de investimento)
+- Receita líquida = receita operacional − c_inv
+- Heatmap e curvas de nível
 
-Identificar o dimensionamento otimo: ponto (P_max*, E_max*) que maximiza a receita liquida.
+Identificar o dimensionamento ótimo (P_max*, E_max*) que maximiza a receita líquida.
 
 ### 4. Fronteira eficiente por tamanho
 
-Familia de curvas E[R] vs. CVaR para diferentes (P_max, E_max). Permite ao investidor visualizar o trade-off risco-retorno condicionado ao tamanho do BESS.
+Família de curvas E[R] vs. CVaR₉₅ para diferentes (P_max, E_max). Permite ao investidor visualizar o trade-off risco-retorno condicionado ao tamanho do BESS.
 
-### 5. Comparacao com Sprints anteriores
+### 5. Comparação consolidada entre sprints
 
-| Metrica | Sprint 2 (info perfeita) | Sprint 3 (FC estoc.) | Sprint 4 (PLD+FC estoc.) |
+| Métrica | Sprint 2 (info perfeita) | Sprint 3 (FC estoc.) | Sprint 4 (PLD+FC estoc.) |
 |---|---|---|---|
-| E[Delta] diario | R$ 14.424 | ? (Sprint 3) | ? |
-| Delta anualizado | R$ 5,04M | ? (Sprint 3) | ? |
-| Tamanho otimo | N/A (fixo) | N/A (fixo) | (P_max*, E_max*) |
-| Receita liquida | N/A (sem CAPEX) | N/A (sem CAPEX) | ? |
+| Receita total anual | R$ 114,04 M | R$ 114,53 M (SP) | ? |
+| Delta BESS anual | R$ 5,04 M (IC: 4,60–5,46 M) | R$ 5,53 M (base consistente) | ? |
+| Delta com curtailment | N/A | N/A | ? |
+| Tamanho ótimo | N/A (fixo 50/200) | N/A (fixo 50/200) | (P_max*, E_max*) |
+| Receita líquida (c/ CAPEX) | N/A | N/A | ? |
+| Custo da incerteza | 0 (upper bound) | < R$ 0,5 M/ano | ? |
+
+### 6. Viabilidade financeira com LRCAP
+
+Apresentar dois cenários regulatórios paralelos, **sem** alterar o LP (evitar o LP misto-inteiro):
+- **Cenário merchant puro**: receita = delta BESS da superfície de valor
+- **Cenário merchant + LRCAP**: receita = delta BESS + R$ 1,25 M/MW/ano × P_max*
+  - Restrição operacional adicional documentada, não modelada: disponibilidade de 4h no pico, compromisso de 10 anos, início ago/2028
+
+Para o ponto (P_max* = 50 MW): receita LRCAP ≈ R$ 62,5 M/ano vs. delta arbitragem ≈ R$ 5 M/ano. A análise financeira (payback, VPL, TIR) deve abranger os dois cenários.
+
+**Justificativa para não modelar como decisão binária**: o LRCAP 2026 é um leilão com data definida e resultado binário. A decisão real do operador é anterior ao modelo de despacho — tratá-lo como parâmetro exógeno é metodologicamente correto para o escopo do projeto.
 
 ---
 
-## Dados e codigo disponiveis
+## Decisões sobre extensões e auditoria acadêmica
 
-### Arquivos em disco
+Abaixo o status de cada item da auditoria (`Extensoes.md`) e as decisões de implementação.
 
-O notebook sera criado em `Sprints/4/`. Ancora:
+| # | Item | Decisão | Sprint | Justificativa |
+|---|---|---|---|---|
+| 1 | Calibrar bloco bootstrap (Politis-White 2004) | **Retroativo Sprint 2** | 2 | Baixo esforço; fortalece o IC 95% do delta anual |
+| 2 | Desagregar curtailment por razão | **Incorporado Sprint 4** | 4 | Pré-trabalho obrigatório; afeta a formulação do modelo |
+| 3 | Choques estocásticos sobre PLD | **Não implementar** | — | Sprint 3 concluída; PLD D-1 determinístico é correto para modelo operacional |
+| 4 | Validação OOS walk-forward | **Retroativo Sprint 3** | 3 | Blocker; endereça crítica de overfitting mais esperada |
+| 5 | Dependência conjunta PLD × FC | **Incorporado Sprint 4** | 4 | Blocker; condição necessária para cenários corretos |
+| 6 | Benchmark LP vs. MIP | **Não implementar** | — | Sprint 2 concluída; Prat et al. (2025) já documenta a condição teórica |
+| 7 | LRCAP como decisão binária MIP | **Não implementar** | — | Dois cenários paralelos cobre o objetivo; MIP adiciona 15–25 células sem alterar a conclusão central |
+| 8 | Eficiência ATB NREL (0,85 central) | **Incorporado Sprint 4** | 4 | 1–2 células; documenta que η=0,90 é limite superior, não referência |
+| 9 | Horizonte e valor residual documentados | **Incorporado Sprint 4** | 4 | Texto na seção de premissas financeiras |
+| 10 | Sensibilidade CVaR α ∈ {0,90; 0,95; 0,99} | **Retroativo Sprint 3** | 3 | Baixo esforço; previne crítica de escolha arbitrária de α |
+
+---
+
+## Armadilhas conhecidas
+
+1. **Reamostrar dias inteiros, não horas independentes.** Inflação de 4,6× confirmada no Bootstrap B.
+
+2. **Custo de investimento deve ser anualizado.** Comparar receita anual com CAPEX total é erro — usar FRC para anualizar.
+
+3. **SoC_min e SoC_init dependem de E_max.** Se E_max varia no grid, ajustar: SoC_min = 0,10 × E_max, SoC_init = 0,50 × E_max.
+
+4. **Arbitragem pura não viabiliza o BESS.** O delta Sprint 3 SP (R$ 5,53 M/ano) mal cobre o OPEX (R$ 6,5 M/ano). A superfície de valor provavelmente mostrará receita líquida negativa para todos os tamanhos no cenário merchant puro. Declarar explicitamente; o cenário LRCAP é o driver real de viabilidade.
+
+5. **Curtailment disponível apenas a partir de abril/2024.** Os 9 meses iniciais (jul/2023–mar/2024) terão `curtailment_mw = 0`. Isso subestima levemente o valor do canal de curtailment — documentar como limitação.
+
+6. **Validar dependência conjunta antes de usar os cenários.** Divergência > 0,1 na correlação PLD × FC indica que o bootstrap não preservou a estrutura. Corrigir antes de avançar para o grid.
+
+7. **Não confundir os baselines de delta entre sprints.** A Sprint 3 usa FC médio mensal como baseline (R$ 103,98 M/ano); a Sprint 2 usa FC histórico realizado (R$ 109,00 M/ano). Diferença de R$ 5 M é de baseline, não de valor econômico. A comparação correta é entre receitas totais com BESS.
+
+8. **Grid fino o suficiente.** 18 pontos (3×6) pode ser insuficiente para localizar o ótimo se a superfície for não convexa. Após o sweep inicial, refinar a região promissora com maior densidade.
+
+---
+
+## Estrutura sugerida do notebook
+
+| # | Seção | Conteúdo |
+|---|---|---|
+| 1 | Setup e carga | Imports, parâmetros, carga do Consolidado atualizado (com curtailment) |
+| 2 | Análise descritiva do curtailment | Volume por mês, distribuição horária, razão curtailment/geração |
+| 3 | Premissas financeiras | CAPEX, OPEX, WACC, FRC, função c_inv(P_max, E_max), horizonte e valor residual |
+| 4 | Geração de cenários com trio PLD × FC × curtailment | Reamostragem de dias inteiros, estratificação mensal |
+| 5 | Validação da dependência conjunta | Correlação PLD × FC nos cenários vs. empírica; decisão: bootstrap suficiente ou cópula |
+| 6 | Modelo estocástico com curtailment | LP extenso com p_c_solar + p_c_curt; CVaR; validação da relaxação LP |
+| 7 | Convergência SAA | F.O. vs. S cenários para o ponto base 50 MW / 200 MWh |
+| 8 | VSS (investimento) | Custo de ignorar incerteza conjunta PLD + FC no dimensionamento |
+| 9 | Grid de dimensionamento | Superfície de valor, heatmap, curvas de nível, dimensionamento ótimo |
+| 10 | Fronteira eficiente por tamanho | Família de curvas E[R] vs. CVaR₉₅ para cada (P_max, E_max) |
+| 11 | Viabilidade financeira | Payback, VPL, TIR — dois cenários: merchant puro vs. merchant + LRCAP |
+| 12 | Comparação entre sprints | Tabela consolidada Sprint 2 / Sprint 3 / Sprint 4 |
+| 13 | Exportação | Resultados em parquet |
+
+---
+
+## Dados e código disponíveis
+
+O notebook será criado em `Sprints/4/`. Âncora:
 
 ```python
 from pathlib import Path
 DIRETORIO_PROJETO = Path("../..").resolve()
 ```
 
-| Arquivo | Caminho via ancora | Conteudo |
+| Arquivo | Caminho via âncora | Conteúdo |
 |---|---|---|
-| Consolidado | `DIRETORIO_PROJETO / "Sprints/1/ETL/Consolidado.parquet"` | Dados horarios PLD + FC Belmonte |
-| Resultados Sprint 2 | `DIRETORIO_PROJETO / "Sprints/2/resultados_despacho.parquet"` | Upper bound diario |
-| Resultados Sprint 3 | `DIRETORIO_PROJETO / "Sprints/3/resultados_estocastico.parquet"` | Receita estocastica operacional |
-
-### Stack tecnico
-
-Pandas (dados), NumPy (arrays), Pyomo + HiGHS (solver), Matplotlib (visualizacao).
+| Consolidado (atualizado) | `DIRETORIO_PROJETO / "Sprints/1/ETL/Consolidado.parquet"` | Dados horários PLD + FC + curtailment Belmonte |
+| Resultados Sprint 2 | `DIRETORIO_PROJETO / "Sprints/2/resultados_despacho.parquet"` | Upper bound diário |
+| Resultados Sprint 3 | `DIRETORIO_PROJETO / "Sprints/3/resultados_estocastico.parquet"` | Receita estocástica operacional |
 
 ---
 
-## Materiais teoricos
+## Materiais teóricos
 
-| Aula | Topico | Aplicacao na Sprint 4 |
+| Aula | Tópico | Aplicação na Sprint 4 |
 |---|---|---|
-| **Aula 5** | Programacao estocastica dois estagios com recurso | Formulacao genuina: dimensionamento como 1o estagio (Definicao 2) |
-| **Aula 7** | Modelos probabilisticos, simulacao, SAA | Cenarios conjuntos (PLD, FC), convergencia |
-| **Aula 8** | Modelo media-variancia (Markowitz) | Fronteira eficiente por tamanho de bateria |
-| **Aula 11** | Medidas de risco -- VaR, CVaR | CVaR na F.O., trade-off risco-retorno por dimensionamento |
-
----
-
-## Armadilhas conhecidas
-
-1. **Reamostrar dias inteiros, nao horas independentes.** Inflacao de 4,6x confirmada no Bootstrap B.
-
-2. **Custo de investimento deve ser anualizado.** Comparar receita anual com CAPEX total e errado — usar FRC para anualizar.
-
-3. **SoC_min e SoC_init dependem de E_max.** Se E_max varia no grid, ajustar: SoC_min = 0.10 * E_max, SoC_init = 0.50 * E_max.
-
-4. **Arbitragem pura nao viabiliza o BESS.** Receita de R$ 5,04M/ano (upper bound) mal cobre OPEX de R$ 5-8M/ano. A superficie de valor provavelmente mostrara receita liquida negativa para todos os tamanhos. Declarar explicitamente e discutir revenue stacking como contexto.
-
-5. **Grid fino o suficiente.** 18 pontos (3x6) pode ser insuficiente para capturar o otimo se a superficie nao for suave. Considerar refinar a regiao promissora.
-
-6. **Horizonte de 2,7 anos nao cobre ciclo hidrologico completo.** Resultados condicionais ao periodo jul/2023-mar/2026.
-
----
-
-## Estrutura sugerida do notebook
-
-| # | Secao | Conteudo |
-|---|---|---|
-| 1 | Setup e carga | Imports, parametros, carga dos dados (pandas) |
-| 2 | Premissas financeiras | CAPEX, OPEX, WACC, FRC, funcao c_inv(P_max, E_max) |
-| 3 | Geracao de cenarios | Reamostragem de dias inteiros (PLD + FC), estratificacao mensal |
-| 4 | Modelo estocastico | LP extenso com CVaR, PLD e FC como incertezas |
-| 5 | Convergencia SAA | F.O. vs. S cenarios |
-| 6 | VSS | Custo de ignorar incerteza conjunta |
-| 7 | Grid de dimensionamento | Superficie de valor, heatmap, dimensionamento otimo |
-| 8 | Fronteira eficiente por tamanho | Familia de curvas E[R] vs. CVaR |
-| 9 | Comparacao com Sprints 2 e 3 | Tabela consolidada |
-| 10 | Exportacao | Resultados em parquet |
+| **Aula 5** | Programação estocástica dois estágios com recurso | Formulação genuína: dimensionamento como 1º estágio (Definição 2) |
+| **Aula 7** | Modelos probabilísticos, simulação, SAA | Cenários conjuntos (PLD, FC, curtailment), convergência |
+| **Aula 8** | Modelo média-variância (Markowitz) | Fronteira eficiente por tamanho de bateria |
+| **Aula 11** | Medidas de risco — VaR, CVaR | CVaR na F.O., sensibilidade em α, trade-off risco-retorno por dimensionamento |
 
 ---
 
 ## Regras do notebook
 
-1. **Codigo imprime apenas valores brutos** -- sem analise em print().
-2. **Analise em Markdown** -- apos cada celula com resultados, interpretar com valores exatos.
-3. **Markdown somente apos execucao** -- nunca antes de rodar o codigo.
-4. **Tom academico** -- sem emojis, sem informalidade.
-5. **Sem fallbacks** -- se algo falhar, erro explicito.
-6. **Pandas, nao Polars** -- para todo o notebook.
-7. **Nao executar celulas sem autorizacao do usuario.**
-8. **Nomes descritivos por extenso** -- evitar siglas e abreviacoes.
+1. **Código imprime apenas valores brutos** — sem análise em `print()`.
+2. **Análise em Markdown** — após cada célula com resultados, interpretar com valores exatos.
+3. **Markdown somente após execução** — nunca antes de rodar o código.
+4. **Tom acadêmico** — sem emojis, sem informalidade.
+5. **Sem fallbacks** — se algo falhar, erro explícito.
+6. **Pandas, não Polars** — para todo o notebook.
+7. **Não executar células sem autorização do usuário.**
+8. **Nomes descritivos por extenso** — evitar siglas e abreviações.
 
 ---
 
-## Conexao com o Jupyter MCP
+## Conexão com o Jupyter MCP
 
-```
+```python
 mcp__jupyter__use_notebook(
     notebook_name="sprint4_dois_estagios",
     notebook_path="Sprints/4/Otimizacao Dois Estagios.ipynb",
     mode="create"
 )
 ```
-
----
-
-## Adicoes recomendadas pela auditoria academica (2026-04-21)
-
-Estas adicoes fortalecem a Sprint 4 sem alterar o core metodologico. Ordenadas por prioridade da auditoria (ranking completo em `Extensoes.md`).
-
-### Adicao A -- Dependencia conjunta PLD x FC (Prioridade 5, *blocker*)
-
-A reamostragem de dias inteiros ja especificada na secao "Geracao de cenarios" preserva empiricamente a correlacao cruzada PLD x FC. A auditoria ressalta que esta e condicao *necessaria* da Sprint 4, nao apenas desejavel: tratar PLD e FC como independentes sobrestima sistematicamente o valor do BESS porque ignora a correlacao negativa intradia (sol alto reduz PLD via merit order) e a correlacao positiva sazonal (mes seco com PLD alto e mais horas de sol).
-
-**Validacao obrigatoria no notebook**: apos gerar os cenarios, calcular correlacao de Pearson (ou Spearman) entre PLD_h e FC_h dentro de cada cenario e comparar com a correlacao empirica do consolidado. Divergencia material (>0,1 em magnitude) indica que o bootstrap nao preservou a estrutura. Esforco: 2-3 celulas.
-
-**Alternativa sofisticada** (apenas se necessario): gerar cenarios conjuntos por copula gaussiana ou C-vine sobre (PLD_h, FC_h) marginal condicional a hora do dia e mes. Esforco: 8-12 celulas. Justificado apenas se o EDA identificar nao-linearidade material na dependencia.
-
-Referencia: AWAD et al. (2021); SHAPIRO; DENTCHEVA; RUSZCZYNSKI (2021).
-
-### Adicao B -- LRCAP 2026 como decisao binaria de primeiro estagio (Prioridade 7)
-
-A formulacao atual trata apenas (P_max, E_max) como decisoes de primeiro estagio. A auditoria recomenda incluir uma **decisao binaria adicional** z in {0,1} no primeiro estagio: "participa do LRCAP 2026". Se z = 1:
-- trava-se receita fixa anual R_LRCAP ~ R$ 1,25 milhao/MW/ano x P_max (ABSAE, 2025)
-- impoe-se compromisso operacional no segundo estagio: potencia maxima por 4 horas diarias no pico (18h-22h)
-- compromisso de 10 anos com inicio em ago/2028
-- eficiencia minima 85%, tecnologia grid-forming obrigatoria
-
-Funcao objetivo atualizada:
-```
-max  -c_inv(P_max, E_max) + z * R_LRCAP * P_max + V(Q(x, z, xi))
-s.a.  z in {0,1}
-      Se z = 1: restricoes adicionais no segundo estagio (disponibilidade no pico)
-```
-
-Esforco: 15-25 celulas. Ganho academico: coloca o trabalho alinhado a decisao real de mercado. Revenue stacking altera materialmente a viabilidade economica: com LRCAP, receita anual passa de ~R$ 5M para ~R$ 68M para 50 MW.
-
-**Opcao pragmatica de menor esforco**: dois cenarios regulatorios paralelos (com e sem LRCAP) em vez de decisao endogena, reportando payback e viabilidade em ambos. Evita o LP misto-inteiro.
-
-Referencia: ABSAE (2025); EIXOS (2025); ANEEL. Leiloes de Reserva de Capacidade de 2026, 2026.
-
-### Adicao C -- Benchmark LP vs. MIP em amostra (Prioridade 6)
-
-Antes de resolver o grid completo, em amostra aleatoria de 20 pontos (dias x configuracoes), rodar o LP padrao e um MIP com variaveis binarias explicitas para carga/descarga. Confirmar empiricamente que as solucoes coincidem, validando a condicao de Prat, Lusby e Pinson (2025) de relaxacao LP exata sob PLD >= 0. Esforco: 3-5 celulas. Evidencia empirica direta; "seguro" metodologico barato que previne critica de banca.
-
-Referencia: PRAT, E.; LUSBY, R.; PINSON, P. arXiv:2508.12999, 2025.
-
-### Adicao D -- Horizonte de investimento e valor residual documentados (Prioridade 9)
-
-Explicitar no texto da Sprint 4 que o modelo e dois estagios com segundo estagio representativo de um ano, e que o VPL do investimento e obtido anualizando a receita esperada via FRC. Reportar que isto e aproximacao de um problema multi-estagio completo, e discutir a ordem de grandeza do erro.
-
-Itens a declarar:
-1. VSS anual multiplicado pelo fator de anuidade para obter VPL.
-2. Degradacao tratada como custo linear por throughput, nao endogena ano a ano.
-3. Para analise multi-estagio completa, tecnicas SDDP (FÜLLNER; REBENNACK, 2023) estariam fora do escopo.
-
-Esforco: texto no HANDOFF + 1-2 celulas de explicacao. Previne critica de banca sobre tratamento de horizonte de 15 anos em modelo "snapshot".
-
-Referencia: SHAPIRO; DENTCHEVA; RUSZCZYNSKI (2021), capitulos sobre modelos multi-estagio.
-
-### Adicao E -- Cenarios conjuntos com curtailment (Prioridade 2 aplicada a Sprint 4)
-
-A reamostragem de dias inteiros deve incluir o vetor de curtailment horario (curtailment_mw_t, cod_razaorestricao_t) ao lado de (PLD_t, FC_t). Cada cenario passa a ser um trio de vetores de 24 horas. A dinamica do SoC absorve carga a custo zero de razao energetica e carga a custo PLD de razao de confiabilidade/externa, como especificado em `Extensoes.md`.
-
-Justificativa de ordem operacional: preservar a dependencia entre FC alto, PLD baixo e curtailment intenso no mesmo cenario. Separar qualquer uma das tres variaveis produz cenarios que nao refletem a realidade causal do Nordeste.
-
-### Watch-list de riscos especificos da Sprint 4
-
-| Risco | Mitigacao |
-|---|---|
-| Explosao combinatoria (PLD + FC + curtailment conjuntos x grid sizing) | Scenario reduction via Dupacova-Roemisch (2003); benchmark inicial com S = 20 cenarios pos-reducao |
-| VSS sensivel a numero de cenarios | Reportar VSS para S em {5, 20, 50} e faixa, nao valor pontual |
-| Regime shift Lei 15.269/2025 | Cenarios regulatorios "merchant puro" e "merchant + LRCAP" paralelos (ver Adicao B) |
-| LP degenerado para alpha = 0,99 | Manter alpha = 0,95 como padrao; sensibilidade em {0,90; 0,95} |
-| Superficie de valor achatada | Refinar grid na regiao promissora apos sweep inicial |
-
-### Estrutura revisada do notebook
-
-A estrutura original de 10 secoes permanece valida. Integracoes:
-
-| Adicao | Secao existente | Ajuste |
-|---|---|---|
-| A. Correlacao PLD x FC | 3. Geracao de cenarios | Validacao estatistica apos bootstrap |
-| B. LRCAP | 2. Premissas financeiras + 4. Modelo + 7. Grid | Cenarios paralelos ou binaria no 1o estagio |
-| C. LP vs. MIP | 4. Modelo estocastico | Subsecao de validacao |
-| D. Horizonte/residual | 2. Premissas financeiras | Texto explicativo |
-| E. Curtailment conjunto | 3. Geracao de cenarios | Novo campo no vetor de cenarios |
