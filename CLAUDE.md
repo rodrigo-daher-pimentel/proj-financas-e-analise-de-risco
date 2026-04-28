@@ -28,13 +28,13 @@ O projeto deve conter modelo estocástico, simulação e modelo de decisão/otim
       - `Curtailment/` — ETL dos dados de COFF fotovoltaicas (ONS). Contém `HANDOFF.md` com instruções completas para coleta e integração na Consolidação
       - `Consolidação.ipynb` — merge dos três datasets, filtro para Belmonte + Nordeste
   - `2/` — Otimização determinística com informação perfeita
-    - `1 - Otimizacao de Despacho/` — formulação e execução do LP diário × 980 dias, exportação do parquet de resultados
+    - `Otimizacao de Despacho/` — formulação e execução do LP diário × 980 dias, exportação do parquet de resultados
       - `notebook.ipynb`, `outputs.md`, `files/`
-    - `2 - Analise de Resultados/` — análise global, estratificação mensal, VaR/CVaR, heatmap, tipo de dia, capture rate
+    - `Analise de Resultados/` — análise global, estratificação mensal, VaR/CVaR, heatmap, tipo de dia, capture rate
       - `notebook.ipynb`, `outputs.md`, `files/`
-    - `3 - Sensibilidades/` — sensibilidades a eficiência round-trip, degradação e dimensionamento (P_max × E_max)
+    - `Sensibilidades/` — sensibilidades a eficiência round-trip, degradação e dimensionamento (P_max × E_max)
       - `notebook.ipynb`, `outputs.md`, `files/`
-    - `4 - Bootstrap/` — Bootstrap A (blocos de dias inteiros) e B (horas independentes), comparação e síntese
+    - `Bootstrap/` — Bootstrap A (blocos de dias inteiros) e B (horas independentes), comparação e síntese
       - `notebook.ipynb`, `outputs.md`, `files/`
     - `resultados_despacho.parquet` — 980 linhas com receitas diárias, delta, métricas de PLD
     - `EDA/` — Análise Exploratória de Dados (pré-requisito para Sprint 3)
